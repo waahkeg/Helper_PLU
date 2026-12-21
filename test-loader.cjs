@@ -31,15 +31,78 @@ const GM={
     return {status:200,responseText:api?JSON.stringify({encoding:"base64",content:Buffer.from(json).toString("base64")}):json};
   }
 };
-function boot(){
+function boot(random){
   const win={crypto:webcrypto,localStorage:storage,innerWidth:390,innerHeight:844,setInterval:()=>1,clearInterval(){},setTimeout,location:{hostname:'easy-plu.knowledge-hero.com',pathname:'/test'},getComputedStyle:()=>({display:'block',visibility:'visible',opacity:'1'})};
   let host;const doc={defaultView:win,createElement:()=>new FakeEl(),documentElement:{append(el){host=el}},getElementById:()=>host?.isConnected?host:null, querySelectorAll:()=>[]};win.document=doc;
   const context={window:win,GM,console,TextEncoder,TextDecoder,Uint8Array,AbortController,atob,setTimeout,clearTimeout};
+  if (random) context.Math = Object.assign(Object.create(Math), {random});
   vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+'/easyPLU.user.js','utf8'),context);
   return {win,get:()=>host};
 }
 async function waitReady(win){for(let i=0;i<100;i++){if(win.__localPluHelper&&!win.__helperPluBooting)return;await new Promise(r=>setTimeout(r,10));}throw Error("Boot timeout");}
+async function testPacing(mode, interrupt = false) {
+  // Exercise both ends of the timing ranges without sleeping in real time.
+  const draws = [0,0,0,0,.5,.999, .999,.999,.999,.999,.5,0];
+  const {win,get} = boot(() => draws.shift());
+  await waitReady(win);
+  const el = id => get().shadow.getElementById(id);
+  const visible = props => ({getAttribute:()=>null,hasAttribute:()=>false,...props});
+  const product = visible({textContent:"Gurken"});
+  const inputs = [], changes = [], answers = [], waits = [];
+  const field = visible({
+    textContent:"", isContentEditable:true, focus(){}, ownerDocument:{defaultView:{Event}},
+    dispatchEvent(event) { (event.type === "input" ? inputs : changes).push(this.textContent); }
+  });
+  const pad = visible({});
+  const keys = [..."0123456789"].map(digit => visible({
+    tagName:"BUTTON", textContent:digit, parentElement:pad,
+    click() { field.textContent += digit; inputs.push(field.textContent); }
+  }));
+  pad.querySelectorAll = () => keys;
+  const confirm = visible({click() {
+    answers.push(field.textContent);
+    field.textContent = "";
+    product.textContent = "Blumenkohl";
+  }});
+  el("entry-mode").value = mode;
+  el("finish-selector").value = "#finished";
+  const targets = new Map([
+    [el("product-selector").value, product], [el("input-selector").value, field],
+    [el("keypad-selector").value, pad], [el("confirm-selector").value, confirm]
+  ]);
+  win.document.querySelectorAll = selector => {
+    if (selector === "#finished" && answers.length === 2) return [visible({})];
+    return targets.has(selector) ? [targets.get(selector)] : [];
+  };
+  win.setTimeout = (resolve,ms) => {
+    if (ms !== 100) waits.push(ms); // Exclude the article stability polls.
+    if (interrupt && inputs.length === 1) el("auto").fire("click");
+    queueMicrotask(resolve);
+  };
+  await el("auto").fire("click");
+  for (let i=0; i<10 && el("auto").textContent !== "▶ START"; i++) {
+    await new Promise(resolve => setImmediate(resolve));
+  }
+  assert.equal(el("auto").textContent,"▶ START",el("status").textContent);
+  if (interrupt) {
+    assert.deepEqual(inputs,["3"]);
+    assert.deepEqual(answers,[]);
+    assert.deepEqual(changes,[]);
+    return;
+  }
+  assert.deepEqual(answers,["310","200"],el("status").textContent);
+  assert.deepEqual(inputs,["3","31","310","2","20","200"]);
+  if (mode === "field") assert.deepEqual(changes,answers);
+  assert.deepEqual(waits,[900,200,240,280,500, 1500,440,400,360,800]);
+}
+
 (async()=>{
+  for (const mode of ["keypad","field"]) {
+    await testPacing(mode);
+    await testPacing(mode,true);
+  }
+  console.log("PASS: per-entry pace, individual digits, confirmation and stop in both modes");
+  data.clear(); cache.clear();
   const {win,get}=boot();await waitReady(win);assert.equal(win.__localPluHelper.version,oldVersion);
   const status=()=>get().shadow.getElementById("github-status").textContent;
   assert(status().includes("Aktiv v"+oldVersion+" · GitHub v"+oldVersion));

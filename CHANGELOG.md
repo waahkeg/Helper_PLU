@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.5
+- Jede PLU bekommt ein eigenes Grundtempo. Die Abstände zwischen den Ziffern und die Pausen vor Eingabe und Bestätigung variieren.
+- Auch im editierbaren Eingabefeld erscheinen die Ziffern einzeln.
+
 ## 1.6.4
 - In der Kopfzeile ersetzt ein eingebettetes Bild das grüne PLU-Symbol. Es ist auch offline verfügbar.
 
