@@ -7,6 +7,9 @@ Userscript für die eigene PLU-Übungsumgebung. Nur dort verwenden, wo die Autom
 2. Die Userscripts-Erweiterung öffnen und das Skript installieren. Ältere Versionen vorher deaktivieren.
 3. Geeignete Website öffnen. Über „Updates prüfen“ lässt sich die Prüfung auch im minimierten Fenster jederzeit außerhalb eines laufenden Tests auslösen. Die PLU-Liste wird beim Laden geprüft und bei Bedarf aktualisiert. Der Test wird wie bisher über START gestartet.
 
+## Entwicklermodus
+Die erweiterten Einstellungen sind nur nach Eingabe der vereinbarten vierstelligen PIN sichtbar. Die Sperre gilt für die aktuelle Seite und wird beim Minimieren, Teststart oder Neuladen zurückgesetzt. Sie dient ausschließlich dem Schutz vor versehentlicher Bedienung (kein serverseitiger Zugriffsschutz, öffentlicher Quellcode).
+
 ## Updates
 - `catalog.json`: enthält den vollständigen PLU-Katalog, erlaubte Codes, `schema`, `catalogVersion` und `scriptVersion`.
 - PLU-Daten ändern, die neue PLU gegebenenfalls in `codes` eintragen, `catalogVersion` um eins erhöhen und committen/pushen. Die Clients übernehmen eine neuere gültige Liste beim nächsten Seitenstart.

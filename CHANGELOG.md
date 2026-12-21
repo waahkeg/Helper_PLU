@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.0
+- Kompaktes, mobilfreundliches UI mit Start-/Stopp-, Update- und Entwickler-Aktionen.
+- PIN-geschützter lokaler Entwicklermodus, Sperre bei Minimierung, Teststart und Seitenwechsel.
+- Einstellungen, Import/Export und manuelle Zuordnungen im Entwicklermodus.
+
 ## 1.5.15
 - Robuster GitHub-Abruf über Userscripts und Safari-Fetch mit GitHub-API als Ersatzweg.
 - Cache-Busting, tolerant gegenüber unterschiedlichen Response-Formaten, genaue Abruffehler.
