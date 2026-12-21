@@ -5,7 +5,7 @@ Userscript für die eigene PLU-Übungsumgebung. Nur dort verwenden, wo die Autom
 ## Installation (Safari Userscripts)
 1. In Safari [easyPLU.user.js](https://raw.githubusercontent.com/waahkeg/Helper_PLU/main/easyPLU.user.js) öffnen.
 2. Die Userscripts-Erweiterung öffnen und das Skript installieren. Ältere Versionen vorher deaktivieren.
-3. Geeignete Website öffnen. Die PLU-Liste wird beim Laden geprüft und bei Bedarf aktualisiert. Der Test wird wie bisher über START gestartet.
+3. Geeignete Website öffnen. Über „Updates prüfen“ lässt sich die Prüfung auch im minimierten Fenster jederzeit außerhalb eines laufenden Tests auslösen. Die PLU-Liste wird beim Laden geprüft und bei Bedarf aktualisiert. Der Test wird wie bisher über START gestartet.
 
 ## Updates
 - `catalog.json`: enthält den vollständigen PLU-Katalog, erlaubte Codes, `schema`, `catalogVersion` und `scriptVersion`.
