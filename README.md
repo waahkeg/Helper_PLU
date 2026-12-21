@@ -11,7 +11,7 @@ Userscript für die eigene PLU-Übungsumgebung. Nur dort verwenden, wo die Autom
 Bei jeder PLU wählt das Skript ein Grundtempo von 240 bis 400 ms pro Taste. Die einzelnen Abstände weichen davon um höchstens 40 ms ab. Das gilt für die Bildschirmtastatur und das editierbare Feld. Im automatischen Test wartet das Skript vor der Eingabe 0,9 bis 1,5 Sekunden und nach der letzten Tastenpause weitere 0,5 bis 0,8 Sekunden bis zur Bestätigung. Wartezeiten für die Anzeige und den Artikelwechsel kommen bei Bedarf hinzu.
 
 ## Update prüfen
-In der Kopfzeile steht die laufende Version. Nach dem Prüfen zeigt die Statuszeile zum Beispiel „Aktiv v1.6.7 · GitHub v1.6.7 · PLU-Liste 1“. Die Nummer der PLU-Liste bleibt bei reinen Skriptupdates gleich.
+In der Kopfzeile steht die laufende Version. Nach dem Prüfen zeigt die Statuszeile zum Beispiel „Aktiv v1.6.8 · GitHub v1.6.8 · PLU-Liste 2“. Die Nummer der PLU-Liste bleibt bei reinen Skriptupdates gleich.
 
 Ab der installierten Version 1.6.3 fragt das Skript GitHub Raw und die GitHub-API parallel ab. Bei abweichenden Antworten übernimmt es die jeweils höhere gültige Skript- und Listenversion. Ist nur eine Quelle erreichbar, zeigt es das an. Passt das Paket von Raw nicht zur gesuchten Version oder stimmt die Prüfsumme nicht, versucht das Skript die API.
 

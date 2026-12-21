@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.6.8
+- PLU-Liste 2 erkennt „Dinkelbursche“, „Brot Dinkelbursche“ und „Dinkel-Bursche“ als PLU 682. Die Kurzform „Brot Dinkelbur“ bleibt gültig.
+
 ## 1.6.7
 - UI-Änderungen von 1.6.6 zurückgenommen; Oberfläche und Bedienung entsprechen wieder 1.6.5.
 - Versionsnummer erhöht, damit bereits aktualisierte Clients die Rücknahme automatisch erhalten.

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "catalogVersion": 1,
-  "scriptVersion": "1.6.7",
+  "catalogVersion": 2,
+  "scriptVersion": "1.6.8",
   "codes": [
     "10",
     "11",
@@ -1116,13 +1116,17 @@
       "autofill": true
     },
     {
-      "name": "Brot Dinkelbur",
+      "name": "Dinkelbursche",
       "variant": null,
       "plu": "682",
       "source_ids": [
         "user_confirmation"
       ],
-      "aliases": [],
+      "aliases": [
+        "Brot Dinkelbur",
+        "Brot Dinkelbursche",
+        "Dinkel-Bursche"
+      ],
       "autofill": true
     },
     {
