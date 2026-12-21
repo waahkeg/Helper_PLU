@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.6.4
+- In der Kopfzeile ersetzt ein eingebettetes Bild das grüne PLU-Symbol. Es ist auch offline verfügbar.
+
 ## 1.6.3
 - Die Updateprüfung vergleicht GitHub Raw und API auch bei einer gültigen, aber veralteten Antwort.
 - Bei falscher Paketversion oder Prüfsumme versucht der neue Loader die zweite Quelle.

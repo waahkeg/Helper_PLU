@@ -8,7 +8,7 @@ Userscript für die eigene PLU-Übungsumgebung. Nur dort verwenden, wo die Autom
 3. Geeignete Website öffnen. Über „Updates prüfen“ lässt sich die Prüfung auch im minimierten Fenster jederzeit außerhalb eines laufenden Tests auslösen. Die PLU-Liste wird beim Laden geprüft und bei Bedarf aktualisiert. Der Test wird wie bisher über START gestartet.
 
 ## Update prüfen
-In der Kopfzeile steht die laufende Version. Nach dem Prüfen zeigt die Statuszeile zum Beispiel „Aktiv v1.6.3 · GitHub v1.6.3 · PLU-Liste 1“. Die Nummer der PLU-Liste bleibt bei reinen Skriptupdates gleich.
+In der Kopfzeile steht die laufende Version. Nach dem Prüfen zeigt die Statuszeile zum Beispiel „Aktiv v1.6.4 · GitHub v1.6.4 · PLU-Liste 1“. Die Nummer der PLU-Liste bleibt bei reinen Skriptupdates gleich.
 
 Ab der installierten Version 1.6.3 fragt das Skript GitHub Raw und die GitHub-API parallel ab. Bei abweichenden Antworten übernimmt es die jeweils höhere gültige Skript- und Listenversion. Ist nur eine Quelle erreichbar, zeigt es das an. Passt das Paket von Raw nicht zur gesuchten Version oder stimmt die Prüfsumme nicht, versucht das Skript die API.
 
@@ -25,7 +25,7 @@ Die erweiterten Einstellungen sind nur nach Eingabe der vereinbarten vierstellig
 - Bei Änderungen am Programmcode beide JS-Versionsangaben, die Metadatei und `catalog.json:scriptVersion` aktualisieren, anschließend `node build-release.cjs` ausführen und alle geänderten Dateien gemeinsam committen.
 - Der ab 1.6.1 installierte Loader prüft beim Seitenstart und Update-Klick auf eine neuere Runtime aus genau diesem Repository, prüft deren SHA-256 und aktiviert sie, sofern der Browser dies erlaubt. Die Runtime bleibt im privaten Userscripts-Speicher erhalten. Bei blockierter Ausführung bleibt die vorherige Version aktiv; dann ist das native Userscripts-Update nötig.
 - Vertrauen: Jede Person mit Schreibzugriff auf dieses Repository kann eine neue ausführbare Runtime veröffentlichen. SHA-256 schützt vor Datenfehlern, nicht vor kompromittiertem Repository-Schreibzugriff. Loader- oder Berechtigungsänderungen erfordern weiterhin eine native Installation.
-- Keine Bilder, Zugangsdaten, Sitzungsdaten oder personenbeziehbaren Metadaten committen. Das Repository ist öffentlich.
+- Außer dem freigegebenen, eingebetteten Icon keine Bilder, Zugangsdaten, Sitzungsdaten oder personenbeziehbaren Metadaten committen. Das Repository ist öffentlich.
 
 ## Prüfungen
 `node --check easyPLU.user.js`, `node build-release.cjs`, `node test-updates.cjs` und `node test-loader.cjs`.
