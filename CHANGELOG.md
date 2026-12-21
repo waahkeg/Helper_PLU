@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.1
+- Loader für automatische Skriptaktualisierungen beim Seitenstart und per Update-Button.
+- SHA-256-Prüfung, Runtime-Cache und Fallback bei fehlender Browserunterstützung.
+
 ## 1.6.0
 - Kompaktes, mobilfreundliches UI mit Start-/Stopp-, Update- und Entwickler-Aktionen.
 - PIN-geschützter lokaler Entwicklermodus, Sperre bei Minimierung, Teststart und Seitenwechsel.

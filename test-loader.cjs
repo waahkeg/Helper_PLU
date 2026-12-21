@@ -1,0 +1,37 @@
+const assert=require('node:assert/strict');
+const vm=require("node:vm");const fs=require("node:fs");const nodeCrypto=require("node:crypto");
+const {webcrypto}=require('node:crypto');
+const release=require(__dirname+'/catalog.json');
+class FakeEl {
+  constructor(id='',classes=''){this.id=id;this.classes=new Set(classes.split(/\s+/).filter(Boolean));this.handlers={};this.attributes={};this.style={};this.value='';this.dataset={};this.isConnected=true;this.disabled=false;this.textContent='';this.classList={contains:c=>this.classes.has(c),add:c=>this.classes.add(c),remove:c=>this.classes.delete(c),toggle:(c,set)=>{if(set===undefined)set=!this.classes.has(c);set?this.classes.add(c):this.classes.delete(c);return set}}}
+  addEventListener(type,fn){(this.handlers[type]??=[]).push(fn)}
+  async fire(type){for(const fn of this.handlers[type]??[])await fn({target:this,cancelable:true,preventDefault(){}})}
+  setAttribute(k,v){this.attributes[k]=v}removeAttribute(k){delete this.attributes[k]}focus(){}remove(){this.isConnected=false;}replaceChildren(){}append(){}contains(){return false}getBoundingClientRect(){return {top:12,left:12,width:350,height:300}}
+  attachShadow(){const map={};const shadow={getElementById:id=>{if(!map[id])throw Error('Missing id: '+id);return map[id]},querySelector:()=>new FakeEl()};Object.defineProperty(shadow,'innerHTML',{set(html){for(const m of html.matchAll(/<[^<>]+\bid="([^"]+)"[^<>]*>/g)){const cls=m[0].match(/class="([^"]+)"/)?.[1];assert(!map[m[1]],'Duplicate id '+m[1]);map[m[1]]=new FakeEl(m[1],cls||'');}}});this.shadow=shadow;return shadow}
+}
+const baseRuntime=require(__dirname+'/runtime.json');
+const oldVersion=baseRuntime.version,parts=oldVersion.split('.').map(Number);parts[2]++;const nextVersion=parts.join('.');
+const source=baseRuntime.source.replace('const VERSION = "'+oldVersion+'";','const VERSION = "'+nextVersion+'";');
+const newer={...baseRuntime,version:nextVersion,source,sha256:nodeCrypto.createHash('sha256').update(source).digest('hex')};
+let published=release, offline=false;
+const cache=new Map(),data=new Map(),storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};
+const GM={getValue:async(k,d)=>cache.get(k)??d,setValue:async(k,v)=>cache.set(k,v),xmlHttpRequest:async opt=>{if(offline)throw Error('offline');return {status:200,responseText:JSON.stringify(opt.url.includes("runtime.json")?newer:published)}}};
+function boot(){
+  const win={crypto:webcrypto,localStorage:storage,innerWidth:390,innerHeight:844,setInterval:()=>1,clearInterval(){},setTimeout,location:{hostname:'easy-plu.knowledge-hero.com',pathname:'/test'},getComputedStyle:()=>({display:'block',visibility:'visible',opacity:'1'})};
+  let host;const doc={defaultView:win,createElement:()=>new FakeEl(),documentElement:{append(el){host=el}},getElementById:()=>host?.isConnected?host:null, querySelectorAll:()=>[]};win.document=doc;
+  const context={window:win,GM,console,TextEncoder,TextDecoder,Uint8Array,AbortController,atob,setTimeout,clearTimeout};
+  vm.createContext(context);vm.runInContext(fs.readFileSync(__dirname+'/easyPLU.user.js','utf8'),context);
+  return {win,get:()=>host};
+}
+async function waitReady(win){for(let i=0;i<100;i++){if(win.__localPluHelper&&!win.__helperPluBooting)return;await new Promise(r=>setTimeout(r,10));}throw Error("Boot timeout");}
+(async()=>{
+  const {win,get}=boot();await waitReady(win);assert.equal(win.__localPluHelper.version,oldVersion);
+  const old=get();published={...release,scriptVersion:nextVersion};
+  await old.shadow.getElementById("update-check").fire("click");
+  assert(!old.isConnected,"old panel not removed");assert.equal(win.__localPluHelper.version,nextVersion);
+  assert.match(get().shadow.getElementById("github-status").textContent,/automatisch aktualisiert/);
+  assert.equal(cache.get("helper-plu.runtime.v1").version,nextVersion);
+  offline=true;
+  const again=boot();await waitReady(again.win);assert.equal(again.win.__localPluHelper.version,nextVersion);
+  console.log("PASS: in-place update and offline runtime restart");
+})().catch(err=>{console.error(err);process.exit(1)});

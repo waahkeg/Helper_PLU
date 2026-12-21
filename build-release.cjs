@@ -1,0 +1,15 @@
+const fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
+const dir=__dirname, script=fs.readFileSync(path.join(dir,'easyPLU.user.js'),'utf8');
+const version=script.match(/^\/\/ @version\s+(\S+)/m)?.[1];
+const marker='})(typeof window !== "undefined" ? window : globalThis, ';
+const index=script.indexOf(marker);
+if(index<0||!version||!script.trim().endsWith('});'))throw Error('Runtime factory not found');
+const factory=script.slice(index+marker.length).trim().slice(0,-2);
+const source='"use strict"; module.exports=('+factory+')();\n';
+const c=JSON.parse(fs.readFileSync(path.join(dir,'catalog.json'),'utf8'));
+if(c.scriptVersion!==version)throw Error('Version mismatch');
+const meta=fs.readFileSync(path.join(dir,'easyPLU.meta.js'),'utf8');
+if(meta.match(/^\/\/ @version\s+(\S+)/m)?.[1]!==version)throw Error('Metadata version mismatch');
+const envelope={schema:1,version,sha256:crypto.createHash('sha256').update(source).digest('hex'),source};
+fs.writeFileSync(path.join(dir,'runtime.json'),JSON.stringify(envelope)+'\n');
+console.log('Runtime built for',version,source.length,'characters');

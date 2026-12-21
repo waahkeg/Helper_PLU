@@ -6,6 +6,17 @@ const base = JSON.parse(fs.readFileSync(__dirname+'/catalog.json', 'utf8'));
   const crypto=require("node:crypto").webcrypto;
   assert.equal(await api.checkDeveloperPin("0000",crypto),false);
   assert.equal(await api.checkDeveloperPin("12",crypto),false);
+  const runtime=JSON.parse(fs.readFileSync(__dirname+'/runtime.json','utf8'));
+  const compiled=await api.compileRuntime(runtime,api.VERSION,crypto);
+  assert.equal(compiled.VERSION,api.VERSION);
+  assert.equal(typeof compiled.mount,'function');
+  await assert.rejects(api.compileRuntime({...runtime,source:runtime.source+';'},api.VERSION,crypto),/Prüfsumme/);
+  await assert.rejects(api.compileRuntime(runtime,'9.0.0',crypto),/Ungültiges Update-Paket/);
+  await assert.rejects(api.compileRuntime(runtime,api.VERSION,crypto,()=>{throw Error('CSP')}),/Safari.*CSP/);
+  const wrappedRuntime=await api.downloadRuntime({fetcher:async url=>{
+    assert(url.includes('runtime.json'));return {ok:true,status:200,text:async()=>JSON.stringify(runtime)};
+  }},100);
+  assert.equal(wrappedRuntime.sha256,runtime.sha256);
   const validated = api.validateRelease(base);
   assert.equal(validated.catalog.length,218);
   for(const [name,plu] of [
@@ -14,14 +25,14 @@ const base = JSON.parse(fs.readFileSync(__dirname+'/catalog.json', 'utf8'));
     ['Großer Zwirbel (Listung)','979'],['Pizza Donut Margherita (Aktion)','896'],
     ['Mini Ovale Prosciutto e Mascarpone','973'],['Gurken (lose)','310']
   ]) assert.equal(api.matchCatalog(name,validated.catalog,validated.codes).plu,plu);
-  const remote={...base,catalogVersion:2,scriptVersion:'1.6.1',codes:[...base.codes,'1001'],catalog:[...base.catalog,{name:'Testartikel',variant:null,plu:'1001',aliases:[],autofill:true}]};
+  const remote={...base,catalogVersion:2,scriptVersion:'1.6.2',codes:[...base.codes,'1001'],catalog:[...base.catalog,{name:'Testartikel',variant:null,plu:'1001',aliases:[],autofill:true}]};
   let saved=null;
   const io={readCache:async()=>saved,saveCache:async x=>{saved=x},download:async()=>JSON.stringify(remote)};
   const first=await api.checkCatalogUpdate(base,io);
   assert.equal(first.release.catalogVersion,2);
   assert(first.online); assert(first.codeUpdate);
   assert.equal(api.matchCatalog('Testartikel',first.release.catalog,first.release.codes).plu,'1001');
-  assert.match(first.updateStatus,/1.6.1 verfügbar/);
+  assert.match(first.updateStatus,/1.6.2 verfügbar/);
   assert.equal(saved.catalogVersion,2);
   const savedPrefs={catalogRevision:'github-catalog-1',codes:base.codes,overrides:[{name:'Gurken',plu:'310'}]};
   const state=api.initializeCatalogState(first.release.codes,savedPrefs,'github-catalog-2');
