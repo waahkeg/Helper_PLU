@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.5.15
+- Robuster GitHub-Abruf über Userscripts und Safari-Fetch mit GitHub-API als Ersatzweg.
+- Cache-Busting, tolerant gegenüber unterschiedlichen Response-Formaten, genaue Abruffehler.
+- Erreichbare, aber ältere Antworten werden nicht mehr als Netzwerkfehler gemeldet.
+
 ## 1.5.14
 - Manueller Update-Button im auch minimiert sichtbaren Bereich.
 - Aktualisiert den Katalog ohne Neuladen und zeigt verfügbare Skriptversionen mit Installationslink an.
