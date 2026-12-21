@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.6.2
+- Sichtbarer Zusatz „Update-Test“ in der Versionszeile zur Kontrolle des automatischen Runtime-Updates; keine Änderungen an PLU-Daten oder Bedienlogik.
+
 ## 1.6.1
 - Loader für automatische Skriptaktualisierungen beim Seitenstart und per Update-Button.
 - SHA-256-Prüfung, Runtime-Cache und Fallback bei fehlender Browserunterstützung.
