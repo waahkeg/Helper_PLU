@@ -7,6 +7,13 @@ Userscript für die eigene PLU-Übungsumgebung. Nur dort verwenden, wo die Autom
 2. Die Userscripts-Erweiterung öffnen und das Skript installieren. Ältere Versionen vorher deaktivieren.
 3. Geeignete Website öffnen. Über „Updates prüfen“ lässt sich die Prüfung auch im minimierten Fenster jederzeit außerhalb eines laufenden Tests auslösen. Die PLU-Liste wird beim Laden geprüft und bei Bedarf aktualisiert. Der Test wird wie bisher über START gestartet.
 
+## Update prüfen
+In der Kopfzeile steht die laufende Version. Nach dem Prüfen zeigt die Statuszeile zum Beispiel „Aktiv v1.6.3 · GitHub v1.6.3 · PLU-Liste 1“. Die Nummer der PLU-Liste bleibt bei reinen Skriptupdates gleich.
+
+Ab der installierten Version 1.6.3 fragt das Skript GitHub Raw und die GitHub-API parallel ab. Bei abweichenden Antworten übernimmt es die jeweils höhere gültige Skript- und Listenversion. Ist nur eine Quelle erreichbar, zeigt es das an. Passt das Paket von Raw nicht zur gesuchten Version oder stimmt die Prüfsumme nicht, versucht das Skript die API.
+
+Bei einer Installation von 1.6.1 oder 1.6.2 zuerst „Updates prüfen“ antippen. Der ältere Loader kann eine zwischengespeicherte Antwort akzeptieren. Bleibt die alte Version aktiv oder blockiert Safari die Ausführung, das aktuelle Skript einmal über die Erweiterung installieren und die Seite neu laden. Das Update im Panel ersetzt nur die laufende Version und ihren Cache. Die installierte Datei in Userscripts bleibt dabei unverändert.
+
 ## Entwicklermodus
 Die erweiterten Einstellungen sind nur nach Eingabe der vereinbarten vierstelligen PIN sichtbar. Die Sperre gilt für die aktuelle Seite und wird beim Minimieren, Teststart oder Neuladen zurückgesetzt. Sie dient ausschließlich dem Schutz vor versehentlicher Bedienung (kein serverseitiger Zugriffsschutz, öffentlicher Quellcode).
 

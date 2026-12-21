@@ -56,6 +56,21 @@ const base = JSON.parse(fs.readFileSync(__dirname+'/catalog.json', 'utf8'));
   const wrapped = JSON.stringify({encoding:'base64',content:Buffer.from(payload).toString('base64')});
   assert.equal(api.parseCatalogPayload(wrapped).catalog.length,218);
   const getResponse = data => ({ok:true,status:200,text:async()=>data});
+  const split=await api.downloadCatalog({fetcher:async url=>getResponse(JSON.stringify(
+    url.startsWith("https://api.github.com/") ? {...base,catalogVersion:3} : remote
+  ))},100);
+  assert.equal(split.catalogVersion,3);
+  assert.equal(split.scriptVersion,nextVersion);
+  assert.match(split.sourceNote,/abweichend/);
+  const partial=await api.downloadCatalog({fetcher:async url=>{
+    if(url.startsWith("https://api.github.com/"))throw Error("rate limited");
+    return getResponse(payload);
+  }},100);
+  assert.equal(partial.sourceNote,"nur Raw");
+  const repaired=await api.downloadRuntime({fetcher:async url=>getResponse(JSON.stringify(
+    url.startsWith("https://api.github.com/") ? runtime : {...runtime,source:runtime.source+";"}
+  ))},100,api.VERSION,crypto);
+  assert.equal(repaired.source,runtime.source);
   const viaFetch=await api.downloadCatalog({gmRequest:async()=>{throw Error('GM blocked')},fetcher:async()=>getResponse(payload)},100);
   assert.equal(viaFetch.catalog.length,218);
   const viaGm=await api.downloadCatalog({gmRequest:async()=>({status:'200',response:payload}),fetcher:async()=>{throw Error('CSP')}},100);
@@ -64,6 +79,7 @@ const base = JSON.parse(fs.readFileSync(__dirname+'/catalog.json', 'utf8'));
   assert.equal(viaCallback.catalog.length,218);
   const viaApi=await api.downloadCatalog({fetcher:async url=>url.includes('raw.githubusercontent')?getResponse('not JSON'):getResponse(wrapped)},100);
   assert.equal(viaApi.catalog.length,218);
+  assert.equal(viaApi.sourceNote,"nur API");
   await assert.rejects(api.downloadCatalog({gmRequest:async()=>{throw Error('GM denied')},fetcher:async()=>{throw Error('CSP')}},100),/GM denied.*CSP|CSP.*GM denied/);
   const source=fs.readFileSync(__dirname+'/easyPLU.user.js','utf8');
   assert(source.indexOf('id="update-check"') < source.indexOf('id="body"'));

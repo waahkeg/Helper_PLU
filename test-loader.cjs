@@ -13,9 +13,24 @@ const baseRuntime=require(__dirname+'/runtime.json');
 const oldVersion=baseRuntime.version,parts=oldVersion.split('.').map(Number);parts[2]++;const nextVersion=parts.join('.');
 const source=baseRuntime.source.replace('const VERSION = "'+oldVersion+'";','const VERSION = "'+nextVersion+'";');
 const newer={...baseRuntime,version:nextVersion,source,sha256:nodeCrypto.createHash('sha256').update(source).digest('hex')};
-let published=release, offline=false;
+let published=release, offline=false, corrupt=false;
+const requests=[];
 const cache=new Map(),data=new Map(),storage={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};
-const GM={getValue:async(k,d)=>cache.get(k)??d,setValue:async(k,v)=>cache.set(k,v),xmlHttpRequest:async opt=>{if(offline)throw Error('offline');return {status:200,responseText:JSON.stringify(opt.url.includes("runtime.json")?newer:published)}}};
+const GM={
+  getValue:async(k,d)=>cache.get(k)??d,
+  setValue:async(k,v)=>cache.set(k,v),
+  xmlHttpRequest:async opt=>{
+    if(offline)throw Error('offline');
+    const api=opt.url.startsWith("https://api.github.com/");
+    const runtime=opt.url.includes("runtime.json");
+    requests.push([api?"api":"raw",runtime?"runtime":"catalog"].join("-"));
+    // Both endpoints are HTTP 200, but only the API sees the new commit.
+    const pkg=corrupt ? {...newer,source:newer.source+";"} : newer;
+    const value=runtime ? (api?pkg:baseRuntime) : (api?published:release);
+    const json=JSON.stringify(value);
+    return {status:200,responseText:api?JSON.stringify({encoding:"base64",content:Buffer.from(json).toString("base64")}):json};
+  }
+};
 function boot(){
   const win={crypto:webcrypto,localStorage:storage,innerWidth:390,innerHeight:844,setInterval:()=>1,clearInterval(){},setTimeout,location:{hostname:'easy-plu.knowledge-hero.com',pathname:'/test'},getComputedStyle:()=>({display:'block',visibility:'visible',opacity:'1'})};
   let host;const doc={defaultView:win,createElement:()=>new FakeEl(),documentElement:{append(el){host=el}},getElementById:()=>host?.isConnected?host:null, querySelectorAll:()=>[]};win.document=doc;
@@ -26,12 +41,29 @@ function boot(){
 async function waitReady(win){for(let i=0;i<100;i++){if(win.__localPluHelper&&!win.__helperPluBooting)return;await new Promise(r=>setTimeout(r,10));}throw Error("Boot timeout");}
 (async()=>{
   const {win,get}=boot();await waitReady(win);assert.equal(win.__localPluHelper.version,oldVersion);
+  const status=()=>get().shadow.getElementById("github-status").textContent;
+  assert(status().includes("Aktiv v"+oldVersion+" · GitHub v"+oldVersion));
   const old=get();published={...release,scriptVersion:nextVersion};
+  corrupt=true;
   await old.shadow.getElementById("update-check").fire("click");
+  assert(old.isConnected);
+  assert.equal(win.__localPluHelper.version,oldVersion);
+  assert(!cache.has("helper-plu.runtime.v1"));
+  assert.match(status(),/Installation fehlgeschlagen.*Prüfsumme/);
+  assert(!old.shadow.getElementById("update-install").classList.contains("hidden"));
+  requests.length=0;
+  corrupt=false;
+  await old.shadow.getElementById("update-check").fire("click");
+  assert.deepEqual(requests.sort(),["api-catalog","api-runtime","raw-catalog","raw-runtime"]);
   assert(!old.isConnected,"old panel not removed");assert.equal(win.__localPluHelper.version,nextVersion);
-  assert.match(get().shadow.getElementById("github-status").textContent,/automatisch aktualisiert/);
+  assert.match(status(),/automatisch aktualisiert/);
+  assert(status().includes("Aktiv v"+nextVersion+" · GitHub v"+nextVersion));
   assert.equal(cache.get("helper-plu.runtime.v1").version,nextVersion);
   offline=true;
   const again=boot();await waitReady(again.win);assert.equal(again.win.__localPluHelper.version,nextVersion);
-  console.log("PASS: in-place update and offline runtime restart");
+  assert.match(again.get().shadow.getElementById("github-status").textContent,/GitHub nicht erreichbar/);
+  cache.clear();offline=false;
+  const fresh=boot();await waitReady(fresh.win);
+  assert.equal(fresh.win.__localPluHelper.version,nextVersion);
+  console.log("PASS: stale Raw, corrupt package, click retry, offline restart, startup update");
 })().catch(err=>{console.error(err);process.exit(1)});

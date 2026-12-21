@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.3
+- Die Updateprüfung vergleicht GitHub Raw und API auch bei einer gültigen, aber veralteten Antwort.
+- Bei falscher Paketversion oder Prüfsumme versucht der neue Loader die zweite Quelle.
+- Die Statuszeile zeigt die aktive und die von GitHub gemeldete Skriptversion getrennt von der PLU-Listennummer an.
+
 ## 1.6.2
 - Sichtbarer Zusatz „Update-Test“ in der Versionszeile zur Kontrolle des automatischen Runtime-Updates; keine Änderungen an PLU-Daten oder Bedienlogik.
 
