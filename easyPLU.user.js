@@ -1,0 +1,1614 @@
+// ==UserScript==
+// @name         easyPLU – PLU-Eingabe aus eigener Datei
+// @namespace    local.lidl-plu
+// @version      1.5.13
+// @description  Ordnet Artikelnamen der eigenen PLU-Liste zu und bedient Zahlenfeld oder Bildschirmtastatur.
+// @match        https://easy-plu.knowledge-hero.com/*
+// @updateURL    https://raw.githubusercontent.com/waahkeg/Helper_PLU/main/easyPLU.meta.js
+// @downloadURL  https://raw.githubusercontent.com/waahkeg/Helper_PLU/main/easyPLU.user.js
+// @grant        GM.xmlHttpRequest
+// @grant        GM.getValue
+// @grant        GM.setValue
+// @connect      raw.githubusercontent.com
+// @noframes
+// @run-at       document-idle
+// ==/UserScript==
+
+(function (root, factory) {
+  "use strict";
+  const api = factory();
+  if (typeof window === "undefined" && typeof module === "object" && module.exports) {
+    module.exports = api;
+    return;
+  }
+  if (root.location.hostname !== "easy-plu.knowledge-hero.com") return;
+  if (root.__localPluHelper?.version === api.VERSION) {
+    root.__localPluHelper.show();
+    return;
+  }
+  if (typeof root.__localPluHelper?.destroy === "function") root.__localPluHelper.destroy();
+  const fallback = {"schema":1,"catalogVersion":1,"scriptVersion":"1.5.13","codes":["10","11","13","14","15","16","17","18","19","20","22","23","25","27","28","29","31","32","33","35","36","37","38","39","40","41","43","44","45","46","47","48","49","50","51","53","54","55","56","57","58","59","61","62","63","64","65","66","67","68","69","70","71","72","73","75","80","81","82","83","84","85","86","87","88","89","90","91","93","95","96","97","98","99","101","102","105","116","127","128","140","148","150","151","160","200","202","210","222","282","283","310","409","415","444","491","512","519","565","572","598","608","621","622","623","624","627","628","633","634","636","640","654","656","679","680","681","682","688","689","694","698","706","713","715","717","718","721","724","728","730","732","735","744","745","746","763","764","770","773","781","782","784","785","788","791","803","805","811","813","814","815","816","823","825","826","827","841","843","861","863","867","868","869","880","886","891","896","900","901","903","905","909","912","918","925","928","929","930","934","935","937","938","941","951","952","955","960","961","965","968","969","971","973","976","979","980","985","987","988","989","991","992","993","994","995","996","997","998"],"catalog":[{"name":"Apfeltasche","variant":null,"plu":"572","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Baguette","variant":null,"plu":"791","source_ids":["user_confirmation"],"aliases":["Brot Baguette"],"autofill":true},{"name":"Bauernbaguette","variant":null,"plu":"813","source_ids":["user_confirmation"],"aliases":["Baguette Bauern"],"autofill":true},{"name":"Bauernkruste","variant":null,"plu":"935","source_ids":["user_confirmation"],"aliases":["Brot Bauernkru"],"autofill":true},{"name":"Bauernmildes","variant":null,"plu":"744","source_ids":["user_confirmation"],"aliases":["Bauernmildes Brot","Brot Bauernmild"],"autofill":true},{"name":"Berliner","variant":null,"plu":"861","source_ids":[],"aliases":[],"autofill":true},{"name":"Bioland Steinofenbrötchen","variant":null,"plu":"811","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Brezel","variant":null,"plu":"512","source_ids":[],"aliases":["Bretzel"],"autofill":true},{"name":"Buttercroissant","variant":null,"plu":"991","source_ids":[],"aliases":[],"autofill":true},{"name":"Ciabatta","variant":null,"plu":"763","source_ids":["user_confirmation"],"aliases":["Brot Ciabatta"],"autofill":true},{"name":"Dinkelbrötchen","variant":null,"plu":"971","source_ids":[],"aliases":[],"autofill":true},{"name":"Kaiserbrötchen","variant":null,"plu":"912","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Käse-Laugenstange","variant":null,"plu":"934","source_ids":["user_confirmation"],"aliases":["Laugenst. Käse"],"autofill":true},{"name":"Käsebrezel","variant":null,"plu":"718","source_ids":[],"aliases":["Käsebretzel"],"autofill":true},{"name":"Kürbiskernbrötchen","variant":null,"plu":"989","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Laugenbrötchen","variant":null,"plu":"869","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Laugeneck","variant":null,"plu":"688","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Meisterbrot mit Saaten","variant":null,"plu":"987","source_ids":["user_confirmation"],"aliases":["Brot Meisterbr"],"autofill":true},{"name":"Pinky Donut","variant":null,"plu":"951","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Schokobrötchen","variant":null,"plu":"900","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Sesamring","variant":null,"plu":"694","source_ids":[],"aliases":[],"autofill":true},{"name":"Sonnenkrusti","variant":null,"plu":"782","source_ids":["user_confirmation"],"aliases":["Sonnencrusti"],"autofill":true},{"name":"Vanillekrapfen","variant":null,"plu":"996","source_ids":["user_confirmation"],"aliases":["Vanille Berliner","Vanille Berlin"],"autofill":true},{"name":"Vital Kürbiskernbrot","variant":null,"plu":"988","source_ids":["user_confirmation"],"aliases":["Vital-Kürbiskernbrot","Brot Vital Kürb"],"autofill":true},{"name":"Weizenbrötchen","variant":null,"plu":"918","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Weltmeisterbrötchen","variant":null,"plu":"992","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Apfel grün fruchtig-süß","variant":null,"plu":"15","source_ids":["user_confirmation"],"aliases":["Apfel grün","Apfel grün, fruchtig süß (lose)"],"autofill":true},{"name":"Apfel Pink Lady","variant":null,"plu":"16","source_ids":["user_confirmation"],"aliases":["Apfel Pink Lady  (lose)","Apfel Pink Lady (lose)"],"autofill":true},{"name":"Apfel rot fruchtig-süß","variant":null,"plu":"47","source_ids":["user_confirmation"],"aliases":["Apfel rot, fruchtig-süß (lose)","Apfel rot süß"],"autofill":true},{"name":"Aprikosen","variant":null,"plu":"40","source_ids":[],"aliases":["Aprikose"],"autofill":true},{"name":"Avocado","variant":null,"plu":"621","source_ids":["user_confirmation"],"aliases":["Avocado (lose)","Avocado vorger."],"autofill":true},{"name":"Bananen","variant":null,"plu":"55","source_ids":["user_confirmation"],"aliases":["Banane lose"],"autofill":true},{"name":"Bio Zitronen","variant":null,"plu":"415","source_ids":["user_confirmation"],"aliases":["Zitronen Bio"],"autofill":true},{"name":"Bioland Wassermelonen","variant":null,"plu":"49","source_ids":[],"aliases":[],"autofill":true},{"name":"Birnen","variant":null,"plu":"20","source_ids":["user_confirmation"],"aliases":["Birnen (lose)","Birnen lose"],"autofill":true},{"name":"Birnen rot","variant":null,"plu":"17","source_ids":["user_confirmation"],"aliases":["Birnen rot lose"],"autofill":true},{"name":"Fairtrade Bananen","variant":null,"plu":"48","source_ids":["user_confirmation"],"aliases":["Bananen Fairtrade","Bananen Fairtra"],"autofill":true},{"name":"Fairtrade Bio Bananen","variant":null,"plu":"45","source_ids":["user_confirmation"],"aliases":["Bio Fairtrade Bananen","Banane Fair Bio"],"autofill":true},{"name":"Feigen","variant":null,"plu":"634","source_ids":["user_confirmation"],"aliases":["Feigen frisch"],"autofill":true},{"name":"Galiamelone","variant":null,"plu":"11","source_ids":["user_confirmation"],"aliases":["Melone Galia"],"autofill":true},{"name":"Granatapfel","variant":null,"plu":"622","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Grapefruit","variant":null,"plu":"608","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Honigmelone","variant":null,"plu":"29","source_ids":["user_confirmation"],"aliases":["Honigmelone lose","Melone Honig"],"autofill":true},{"name":"Kaki","variant":null,"plu":"623","source_ids":["user_confirmation"],"aliases":["Kaki/Sharon"],"autofill":true},{"name":"Kirschen","variant":null,"plu":"75","source_ids":[],"aliases":[],"autofill":true},{"name":"Kiwi","variant":null,"plu":"624","source_ids":["user_confirmation"],"aliases":["Kiwi (lose)","Kiwi lose"],"autofill":true},{"name":"Kiwi Gold","variant":null,"plu":"636","source_ids":["user_confirmation"],"aliases":["Kiwi gold"],"autofill":true},{"name":"Mandarinen/Clementinen","variant":null,"plu":"63","source_ids":["user_confirmation"],"aliases":["Mandarinen","Clementinen"],"autofill":true},{"name":"Mango","variant":null,"plu":"627","source_ids":["user_confirmation"],"aliases":["Mango (lose)"],"autofill":true},{"name":"Nashi Birnen","variant":null,"plu":"519","source_ids":["user_confirmation"],"aliases":["Nashi Birnen (lose)","Birne Nashi Stk"],"autofill":true},{"name":"Nektarinen","variant":null,"plu":"41","source_ids":["user_confirmation"],"aliases":["Nektarinen (lose)"],"autofill":true},{"name":"Orangen","variant":null,"plu":"65","source_ids":["user_confirmation"],"aliases":["Orangen lose","Orangen kg"],"autofill":true},{"name":"Pflaumen dunkel","variant":null,"plu":"50","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Plattpfirsiche","variant":null,"plu":"43","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Trauben dunkel kernlos","variant":null,"plu":"37","source_ids":[],"aliases":[],"autofill":true},{"name":"Trauben hell kernlos","variant":null,"plu":"33","source_ids":[],"aliases":[],"autofill":true},{"name":"Trauben hell mit Kernen","variant":null,"plu":"32","source_ids":[],"aliases":[],"autofill":true},{"name":"Zwetschgen","variant":null,"plu":"53","source_ids":["user_confirmation"],"aliases":["Zwetschgen lose"],"autofill":true},{"name":"Esskastanien/Maronen","variant":null,"plu":"56","source_ids":["user_confirmation"],"aliases":["Esskastanien","Maronen"],"autofill":true},{"name":"Walnüsse","variant":null,"plu":"57","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Alm-Striezel Mohn","variant":null,"plu":"689","source_ids":["user_confirmation"],"aliases":["Alm-Striez Mohn"],"autofill":true},{"name":"Ananas","variant":null,"plu":"59","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Apfel Cubes","variant":null,"plu":"930","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Baby Wassermelone","variant":null,"plu":"73","source_ids":["user_confirmation"],"aliases":["Baby Wassermel."],"autofill":true},{"name":"Bauernbrötchen","variant":null,"plu":"781","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Berliner mit Mehrfruchtfüllung","variant":null,"plu":"861","source_ids":["user_confirmation"],"aliases":["Berliner Mehrfr"],"autofill":true},{"name":"Berliner Pistazie","variant":null,"plu":"805","source_ids":["user_confirmation"],"aliases":["Berliner Pist."],"autofill":true},{"name":"Beutel O&G","variant":null,"plu":"784","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Bicolor Croissant","variant":null,"plu":"994","source_ids":["user_confirmation"],"aliases":["Bicolor Crois.","Bicolor Croissant with Cocoa Filling"],"autofill":true},{"name":"Bio Baby Wassermelonen","variant":null,"plu":"19","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Bio Küchenkräuter im Topf","variant":null,"plu":"444","source_ids":["user_confirmation"],"aliases":["Bio Küchenkräut"],"autofill":true},{"name":"Biol. Sauerteigkruste mit Dinkel","variant":null,"plu":"841","source_ids":["user_confirmation"],"aliases":["Brot Biol. Sau"],"autofill":true},{"name":"Bioland Staudensellerie","variant":null,"plu":"680","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Bioland Vollkorn-Körner-Krusti","variant":null,"plu":"715","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Bioland Vollkorn-Körnerlaib","variant":null,"plu":"730","source_ids":["user_confirmation"],"aliases":["Brot Biol VK Kö"],"autofill":true},{"name":"Birnen-Feigen-Haselnuss-Baguette","variant":null,"plu":"679","source_ids":["user_confirmation"],"aliases":["Birnen-Feigen"],"autofill":true},{"name":"Brezel mit Käse","variant":null,"plu":"718","source_ids":["user_confirmation"],"aliases":["Brezel m. Käse"],"autofill":true},{"name":"Brioche-Croissant Himbeere","variant":null,"plu":"995","source_ids":["user_confirmation"],"aliases":["Brioche Croiss."],"autofill":true},{"name":"Brioche-Croissant Pistazie","variant":null,"plu":"785","source_ids":["user_confirmation"],"aliases":["Brioche Cr. Pis"],"autofill":true},{"name":"Briocheknoten","variant":null,"plu":"886","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Briocheteig Croissant mit Schokofüllung","variant":null,"plu":"764","source_ids":["user_confirmation"],"aliases":["Brioche Cr. Sch"],"autofill":true},{"name":"Brot Dinkelbur","variant":null,"plu":"682","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Butter-Croissant","variant":null,"plu":"991","source_ids":["user_confirmation"],"aliases":["Butter Croissan"],"autofill":true},{"name":"Butter-Mohn-Streuselzopf (Aktion KW 47)","variant":null,"plu":"909","source_ids":["user_confirmation"],"aliases":["Bu. Mohn Streus"],"autofill":true},{"name":"Börek Spinat-Mizithra Feta Käse","variant":null,"plu":"985","source_ids":["user_confirmation"],"aliases":["Börek Spin-Feta"],"autofill":true},{"name":"Börekstange mit Spinat und Käse","variant":null,"plu":"825","source_ids":["user_confirmation"],"aliases":["Börekstange"],"autofill":true},{"name":"Cheddar Twist","variant":null,"plu":"565","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Cherrystrauchtomaten gelb","variant":null,"plu":"22","source_ids":["user_confirmation"],"aliases":["Tomate Cherrys."],"autofill":true},{"name":"Coca Cola Original 0,33l","variant":null,"plu":"770","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Coca-Cola Softdrinks sort. (6+2Gratis)","variant":null,"plu":"728","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Crodot Hazelnut","variant":null,"plu":"814","source_ids":["user_confirmation"],"aliases":["Crodot Hazelnut Crocanti"],"autofill":true},{"name":"Cronuts","variant":null,"plu":"746","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Cronuts Schoko","variant":null,"plu":"863","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Datteln, frisch (O&G)","variant":null,"plu":"91","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Dill","variant":null,"plu":"128","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Dinkelvollkornbrötchen","variant":null,"plu":"905","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Double Chocolate Cube","variant":null,"plu":"955","source_ids":["user_confirmation"],"aliases":["Choc Cube"],"autofill":true},{"name":"Drachenfrucht/ Pitahaya","variant":null,"plu":"633","source_ids":["user_confirmation"],"aliases":["Pitahaya Stk"],"autofill":true},{"name":"Erdbeeren","variant":null,"plu":"70","source_ids":["user_confirmation"],"aliases":["Erdbeeren kg"],"autofill":true},{"name":"Fairtrade Avocado","variant":null,"plu":"640","source_ids":["user_confirmation"],"aliases":["Fairtr. Avocado"],"autofill":true},{"name":"Feldgurke","variant":null,"plu":"10","source_ids":["user_confirmation"],"aliases":["Gurken Feld lo."],"autofill":true},{"name":"Fladenbrot Somun mit Kümmel und Sesam","variant":null,"plu":"965","source_ids":["user_confirmation"],"aliases":["Brot Fladenb. S"],"autofill":true},{"name":"Geflügel Hot Dog BBQ","variant":null,"plu":"735","source_ids":["user_confirmation"],"aliases":["Geflügel HotDog"],"autofill":true},{"name":"Geflügel Laugendog","variant":null,"plu":"788","source_ids":["user_confirmation"],"aliases":["Gefl. Laugendog"],"autofill":true},{"name":"Geflügelrolle (Frikandel im Blätterteig)","variant":null,"plu":"724","source_ids":["user_confirmation"],"aliases":["Geflügelrolle"],"autofill":true},{"name":"Griech Spinatta","variant":null,"plu":"148","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Herz-Erdbeerkuchen","variant":null,"plu":"823","source_ids":["user_confirmation"],"aliases":["Herz Erdb. Kuch","Herz Erdbeeren Kuchen gezuckert"],"autofill":true},{"name":"Honigpomelo","variant":null,"plu":"54","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Honigpomelo rot","variant":null,"plu":"58","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Knusperstange Käsetwister","variant":null,"plu":"713","source_ids":["user_confirmation"],"aliases":["Knusper. Käse"],"autofill":true},{"name":"Kokosnuss","variant":null,"plu":"628","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Käseschnecke","variant":null,"plu":"721","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Körnerglück","variant":null,"plu":"803","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Körniges Sauerteigbrot mit Oblate","variant":null,"plu":"901","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Mandarinen kg","variant":null,"plu":"39","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Mandarinen mit Blatt","variant":null,"plu":"654","source_ids":["user_confirmation"],"aliases":["Mandarinnen mit Blatt"],"autofill":true},{"name":"Mango Premium","variant":null,"plu":"656","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Maronen-Walnuss-Brot","variant":null,"plu":"891","source_ids":["user_confirmation"],"aliases":["Brot Maron Waln"],"autofill":true},{"name":"Matcha-Krapfen","variant":null,"plu":"998","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Melonen weiß Premium","variant":null,"plu":"18","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Mini Calzone Ma","variant":null,"plu":"960","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Mini Mix sortiert","variant":null,"plu":"993","source_ids":["user_confirmation"],"aliases":["Mini Mix sort"],"autofill":true},{"name":"Mini Ovale Pros","variant":null,"plu":"973","source_ids":["user_confirmation"],"aliases":["Mini Ovale Prosciutto e Mascarpone"],"autofill":true},{"name":"Mirabellen","variant":null,"plu":"51","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Nektarinen in Tragetasche","variant":null,"plu":"36","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Nuss-Nougat-Croissant","variant":null,"plu":"928","source_ids":["user_confirmation"],"aliases":["Nu. Noug. Crois"],"autofill":true},{"name":"Nuss-Nougat-Krapfen","variant":null,"plu":"698","source_ids":["user_confirmation"],"aliases":["Nuss Noug. Krap"],"autofill":true},{"name":"Papaya","variant":null,"plu":"71","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Pepsi/Schwip Schwap sort. 0,5l","variant":null,"plu":"706","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Petersilie","variant":null,"plu":"151","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Pfeffer-Focaccia","variant":null,"plu":"843","source_ids":["user_confirmation"],"aliases":["Brot Pfeff. Foc"],"autofill":true},{"name":"Pizza Schnecke","variant":null,"plu":"976","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Pizza Snack Salami","variant":null,"plu":"816","source_ids":["user_confirmation"],"aliases":["Pizza Snack Sal"],"autofill":true},{"name":"Pop Dots gefüllt sort.","variant":null,"plu":"827","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Premium Pizza Schinken","variant":null,"plu":"969","source_ids":["user_confirmation"],"aliases":["Prem. Pizza Sch"],"autofill":true},{"name":"Rettertüte","variant":null,"plu":"925","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Rettich weiß","variant":null,"plu":"160","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Roggenkruste","variant":null,"plu":"745","source_ids":["user_confirmation"],"aliases":["Brot Roggenkru"],"autofill":true},{"name":"Romatomaten","variant":null,"plu":"98","source_ids":["user_confirmation"],"aliases":["Roma Tomate","Roma Tomaten"],"autofill":true},{"name":"Rustikales Wurzelbrot","variant":null,"plu":"868","source_ids":["user_confirmation"],"aliases":["Brot Wurzelbrot"],"autofill":true},{"name":"Salat Multicol","variant":null,"plu":"116","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Schinken-Käse-Croissant","variant":null,"plu":"941","source_ids":["user_confirmation"],"aliases":["Schi-Käse-Crois"],"autofill":true},{"name":"Schokodonut mit Schokostreusel","variant":null,"plu":"937","source_ids":["user_confirmation"],"aliases":["Schokodonut"],"autofill":true},{"name":"Schokolino","variant":null,"plu":"968","source_ids":["user_confirmation"],"aliases":["Schokolino (Aktion KW 01 2027)"],"autofill":true},{"name":"Schwäbische Laugenbrezel","variant":null,"plu":"512","source_ids":["user_confirmation"],"aliases":["Brezel Schwäb."],"autofill":true},{"name":"Simit Sesamring","variant":null,"plu":"694","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Speisekürbis Baby Bear","variant":null,"plu":"13","source_ids":["user_confirmation"],"aliases":["Speisekürbis o."],"autofill":true},{"name":"Spritzkuchen bunt","variant":null,"plu":"980","source_ids":["user_confirmation"],"aliases":["Spritzkuchen","Spritzkuchen sort."],"autofill":true},{"name":"Spritzkuchen mit weißer Glasur","variant":null,"plu":"929","source_ids":["user_confirmation"],"aliases":["Spritzkuch. w"],"autofill":true},{"name":"Tomaten Premium","variant":null,"plu":"81","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Trauben dunkel mit Kernen","variant":null,"plu":"35","source_ids":["user_confirmation"],"aliases":["TraubDunk mK kg"],"autofill":true},{"name":"Trauben hell, Kernlos A","variant":null,"plu":"37","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Trauben rot mit Kernen","variant":null,"plu":"36","source_ids":["user_confirmation"],"aliases":["Trauben rot"],"autofill":true},{"name":"Unser Bestes","variant":null,"plu":"997","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Walnuss-Honig-Brot","variant":null,"plu":"773","source_ids":["user_confirmation"],"aliases":["Brot Waln. Hon"],"autofill":true},{"name":"Wienerle Croissant","variant":null,"plu":"938","source_ids":["user_confirmation"],"aliases":["Wienerle Crois."],"autofill":true},{"name":"Wild Bread","variant":null,"plu":"867","source_ids":["user_confirmation"],"aliases":["Wild Bread mit Ruchmehl"],"autofill":true},{"name":"Zwetschgen im Korb","variant":null,"plu":"44","source_ids":["user_confirmation"],"aliases":["Zwetschgen Korb"],"autofill":true},{"name":"Auberginen","variant":null,"plu":"90","source_ids":["user_confirmation"],"aliases":["Aubergine"],"autofill":true},{"name":"Bio Auberginen","variant":null,"plu":"491","source_ids":[],"aliases":[],"autofill":true},{"name":"Bio Gurken","variant":null,"plu":"409","source_ids":["user_confirmation"],"aliases":["Bio Gurke","Gurken Bio"],"autofill":true},{"name":"Bio Ingwer","variant":null,"plu":"38","source_ids":["user_confirmation"],"aliases":["Bio Ingwer (lose)","Ingwer Bio"],"autofill":true},{"name":"Bio Knoblauch frisch","variant":null,"plu":"81","source_ids":[],"aliases":["Bio Knoblauch"],"autofill":true},{"name":"Bio Speisekürbis Butternut","variant":null,"plu":"67","source_ids":[],"aliases":["Bio Butternut","Bio Kürbis Butternut"],"autofill":true},{"name":"Bio Speisekürbis Hokkaido","variant":null,"plu":"27","source_ids":["user_confirmation"],"aliases":["Bio Hokkaido Kürbis","Kürbis Hok. Bio"],"autofill":true},{"name":"Bio Weißkohl","variant":null,"plu":"28","source_ids":[],"aliases":[],"autofill":true},{"name":"Bioland Ingwer","variant":null,"plu":"51","source_ids":[],"aliases":[],"autofill":true},{"name":"Bioland Möhren","variant":null,"plu":"64","source_ids":["user_confirmation"],"aliases":["Möhren Bioland"],"autofill":true},{"name":"Bioland Speisekürbis Butternut","variant":null,"plu":"72","source_ids":["user_confirmation"],"aliases":["Bioland Butternut","Bioland Kürbis Butternut","Bioland Speisekürbis, Butternut","Kürbis Buttern."],"autofill":true},{"name":"Bioland Speisekürbis Hokkaido","variant":null,"plu":"88","source_ids":["user_confirmation"],"aliases":["Bioland Hokkaido","Bioland Kürbis Hokkaido","Bioland Hokkaido (lose)","Kürbis Hok Biol"],"autofill":true},{"name":"Bioland Süßkartoffeln","variant":null,"plu":"89","source_ids":["user_confirmation"],"aliases":["Bioland Süßkartoffel","Kartoffeln Süß (Bioland)","Bioland Süßkartofffel"],"autofill":true},{"name":"Blumenkohl","variant":null,"plu":"200","source_ids":["user_confirmation"],"aliases":["Kohl Blumenkohl","Blumenkohl (lose)"],"autofill":true},{"name":"Cherrystrauchtomaten","variant":null,"plu":"99","source_ids":["user_confirmation"],"aliases":["Cherrystrauchtomaten (lose)","Tomate Cherrys."],"autofill":true},{"name":"Chinakohl","variant":null,"plu":"80","source_ids":["user_confirmation"],"aliases":["Chinakohl (lose)","Kohl China"],"autofill":true},{"name":"Eisbergsalat","variant":null,"plu":"101","source_ids":["user_confirmation"],"aliases":["Salat Eisberg"],"autofill":true},{"name":"Endiviensalat","variant":null,"plu":"102","source_ids":[],"aliases":[],"autofill":true},{"name":"Fenchel","variant":null,"plu":"83","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Fleischtomaten","variant":null,"plu":"96","source_ids":[],"aliases":[],"autofill":true},{"name":"Gurken","variant":null,"plu":"310","source_ids":["user_confirmation"],"aliases":["Gurke","Gurken (lose)"],"autofill":true},{"name":"Halloween-Kürbis","variant":null,"plu":"598","source_ids":["user_confirmation"],"aliases":["Kürbis Hall.Stk"],"autofill":true},{"name":"Knollensellerie","variant":null,"plu":"82","source_ids":["user_confirmation"],"aliases":["Knollensellerie (lose)","Sellerie Knolle"],"autofill":true},{"name":"Knollensellerie mit Grün","variant":null,"plu":"282","source_ids":[],"aliases":[],"autofill":true},{"name":"Kohlrabi","variant":null,"plu":"202","source_ids":["user_confirmation"],"aliases":["Kohlrabi (lose)"],"autofill":true},{"name":"Kopfsalat","variant":null,"plu":"105","source_ids":[],"aliases":[],"autofill":true},{"name":"Lauchzwiebeln","variant":null,"plu":"140","source_ids":["user_confirmation"],"aliases":["Lauchzwiebel"],"autofill":true},{"name":"Möhren mit Grün","variant":null,"plu":"210","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Paprika gelb","variant":null,"plu":"68","source_ids":[],"aliases":[],"autofill":true},{"name":"Paprika orange","variant":null,"plu":"69","source_ids":[],"aliases":[],"autofill":true},{"name":"Paprika rot","variant":null,"plu":"66","source_ids":["user_confirmation"],"aliases":["Paprika rot (lose)"],"autofill":true},{"name":"Porree","variant":null,"plu":"222","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Radieschen","variant":null,"plu":"150","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Romana Salat","variant":null,"plu":"127","source_ids":["user_confirmation"],"aliases":["Salat Romana"],"autofill":true},{"name":"Rosatomaten","variant":null,"plu":"46","source_ids":["user_confirmation"],"aliases":["Tomaten Rosa","Rosa Tomate","Rosa Tomaten"],"autofill":true},{"name":"Rotkohl","variant":null,"plu":"86","source_ids":["user_confirmation"],"aliases":["Kohl Rot"],"autofill":true},{"name":"Speisekürbis Butternut","variant":null,"plu":"61","source_ids":[],"aliases":["Speisekürbis Butternuss","Kürbis Butternut"],"autofill":true},{"name":"Speisekürbis Mini Muskat","variant":null,"plu":"49","source_ids":["user_confirmation"],"aliases":["Speisekürbis Muskat Mini","Speisekürbis, Mini Muskat","Kürbis Musk. kg"],"autofill":true},{"name":"Speisekürbis Sombra","variant":null,"plu":"14","source_ids":["user_confirmation"],"aliases":["Kürbis Sombra","Kürbis Somb. kg"],"autofill":true},{"name":"Speisekürbis Spaghetti gelb","variant":null,"plu":"31","source_ids":["user_confirmation"],"aliases":["Speisekürbis Spaghetti"],"autofill":true},{"name":"Spitzkohl","variant":null,"plu":"87","source_ids":["user_confirmation"],"aliases":["Spitzkohl (lose)","Kohl Spitz"],"autofill":true},{"name":"Staudensellerie","variant":null,"plu":"283","source_ids":["user_confirmation"],"aliases":["Sellerie Staude"],"autofill":true},{"name":"Steckrüben","variant":null,"plu":"23","source_ids":["user_confirmation"],"aliases":["Trauben rot"],"autofill":true},{"name":"Strauchtomaten","variant":null,"plu":"97","source_ids":["user_confirmation"],"aliases":["Strauchtomaten (lose)","Tomaten Strauch"],"autofill":true},{"name":"Süßkartoffeln","variant":null,"plu":"25","source_ids":["user_confirmation"],"aliases":["Süßkartoffeln lose","Süßkartoffeln (lose)","Kartoffeln Süß"],"autofill":true},{"name":"Weißkohl","variant":null,"plu":"84","source_ids":["user_confirmation"],"aliases":["Kohl Weiß"],"autofill":true},{"name":"Wirsing","variant":null,"plu":"85","source_ids":["user_confirmation"],"aliases":["Wirsing Kohl"],"autofill":true},{"name":"Zucchini","variant":null,"plu":"93","source_ids":["user_confirmation"],"aliases":[],"autofill":true},{"name":"Zwiebeln weiß süß","variant":null,"plu":"95","source_ids":["user_confirmation"],"aliases":["Zwiebeln weiß süß (lose)","Zwiebeln weiß"],"autofill":true},{"name":"Flammkuchen mit Rohschinken und Zwiebeln (Aktion KW 36)","variant":null,"plu":"903","source_ids":["user_confirmation"],"aliases":["Flammkuchen","Flamkuchen","Flammkuchen mit Rohschinken und Zwiebeln"],"autofill":true},{"name":"Mandelflip","variant":null,"plu":"952","source_ids":["user_confirmation"],"aliases":["Mandel Flip"],"autofill":true},{"name":"Croustille","variant":null,"plu":"880","source_ids":["user_confirmation"],"aliases":["Crosti"],"autofill":true},{"name":"Rustico Hell","variant":null,"plu":"961","source_ids":["user_confirmation"],"aliases":["Rusti"],"autofill":true},{"variant":null,"source_ids":["user_confirmation"],"autofill":true,"name":"Marguerite hell mit Körnern","plu":"732","aliases":[]},{"name":"Vollkornbrötchen","variant":null,"plu":"717","source_ids":[],"aliases":[],"autofill":true},{"name":"Nusshappen","variant":null,"plu":"681","source_ids":["user_confirmation"],"aliases":["Nusshapen"],"autofill":true},{"name":"Hefe Erdbeer-Topfen-Stange","variant":null,"plu":"826","source_ids":[],"aliases":[],"autofill":true},{"name":"Schokoladenkrapfen","variant":null,"plu":"815","source_ids":[],"aliases":[],"autofill":true},{"name":"Großer Zwirbel","variant":null,"plu":"979","source_ids":[],"aliases":[],"autofill":true},{"name":"Pizza Donut Margherita","variant":null,"plu":"896","source_ids":[],"aliases":[],"autofill":true}]};
+  // Keep the installed version usable if the public repository is unreachable.
+  // Never evaluate remote JavaScript. Only strictly validated catalog JSON is accepted.
+  if (root.__helperPluBooting) return;
+  root.__helperPluBooting = true;
+  (async () => {
+    const gm = typeof GM !== "undefined" ? GM : null;
+    const cacheKey = "helper-plu.catalog.v1";
+    const readCache = async () => gm?.getValue ? gm.getValue(cacheKey, null) : null;
+    const saveCache = async (data) => { if (gm?.setValue) await gm.setValue(cacheKey, data); };
+    const download = async () => {
+      const url = "https://raw.githubusercontent.com/waahkeg/Helper_PLU/main/catalog.json";
+      if (gm?.xmlHttpRequest) {
+        const response = await gm.xmlHttpRequest({url, method: "GET", timeout: 5000, responseType: "text", headers: {"Cache-Control": "no-cache"}});
+        if (response.status !== 200) throw new Error("HTTP " + response.status);
+        return response.responseText;
+      }
+      const response = await root.fetch(url, {cache: "no-store", credentials: "omit"});
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.text();
+    };
+    let release = fallback, updateStatus = "Lokale PLU-Liste";
+    try {
+      ({release, updateStatus} = await api.checkCatalogUpdate(fallback, {readCache, saveCache, download}));
+    } catch { /* use local fallback */ }
+    if (root.__localPluHelper?.version === api.VERSION) return;
+    if (typeof root.__localPluHelper?.destroy === "function") root.__localPluHelper.destroy();
+    root.__localPluHelper = api.mount(root.document, {...release, updateStatus});
+  })().catch(console.error).finally(() => { root.__helperPluBooting = false; });
+})(typeof window !== "undefined" ? window : globalThis, function () {
+  "use strict";
+
+  const VERSION = "1.5.13";
+  // Fixed pacing for slower, observable UI interactions (milliseconds).
+  const UI_TIMING = Object.freeze({ articleMs: 1200, digitMs: 320, confirmMs: 650 });
+  const CATALOG_REVISION = "github-catalog-1";
+  function compareVersion(a, b) {
+    const valid = /^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/;
+    if (typeof a !== "string" || typeof b !== "string" || !valid.test(a) || !valid.test(b)) throw new Error("Ungültige Versionsnummer");
+    const x = a.split(".").map(Number), y = b.split(".").map(Number);
+    for (let i=0;i<3;i++) if (x[i]!==y[i]) return x[i]-y[i];
+    return 0;
+  }
+  function validateRelease(input) {
+    if (typeof input === "string") {
+      if (input.length > 2000000) throw new Error("Katalog zu groß");
+      input = JSON.parse(input);
+    }
+    const fail = () => { throw new Error("Ungültiger Remote-Katalog"); };
+    if (!input || input.schema !== 1 || !Number.isSafeInteger(input.catalogVersion) || input.catalogVersion < 1 ||
+        !Array.isArray(input.codes) || input.codes.length < 1 || input.codes.length > 10000 ||
+        !Array.isArray(input.catalog) || input.catalog.length < 1 || input.catalog.length > 10000) fail();
+    compareVersion(input.scriptVersion, VERSION);
+    const validStr = (v, max=200) => typeof v === "string" && v.trim().length > 0 && v.length <= max;
+    const validCode = (v) => typeof v === "string" && /^\d{1,12}$/.test(v);
+    if (!input.codes.every(validCode)) fail();
+    const codes = validateCodes(input.codes), allowed = new Set(codes);
+    const catalog = input.catalog.map(r => {
+      if (!r || !validStr(r.name) || !allowed.has(r.plu) || typeof r.autofill !== "boolean" ||
+          !(r.variant === null || validStr(r.variant)) || !Array.isArray(r.aliases) || r.aliases.length > 30 ||
+          !r.aliases.every(v=>validStr(v))) fail();
+      return {name:r.name, variant:r.variant, plu:r.plu, aliases:r.aliases.slice(), autofill:r.autofill,
+              source_ids:Array.isArray(r.source_ids) && r.source_ids.includes("user_confirmation") ? ["user_confirmation"] : []};
+    });
+    return {schema:1, catalogVersion:input.catalogVersion, scriptVersion:input.scriptVersion,codes,catalog};
+  }
+  async function checkCatalogUpdate(fallback, io, timeoutMs=5500) {
+    const bounded = async (operation, ms) => {
+      let timer;
+      try { return await Promise.race([Promise.resolve().then(operation), new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error("Zeitlimit")),ms);})]); }
+      finally { clearTimeout(timer); }
+    };
+    let release=validateRelease(fallback), state="Lokale Liste";
+    try {
+      const cached=validateRelease(await bounded(io.readCache,500));
+      if(cached.catalogVersion>=release.catalogVersion && compareVersion(cached.scriptVersion,release.scriptVersion)>=0) {release=cached; state="Gespeicherte Liste";}
+    } catch {}
+    try {
+      const remote=validateRelease(await bounded(io.download,timeoutMs));
+      if(remote.catalogVersion<release.catalogVersion || compareVersion(remote.scriptVersion,release.scriptVersion)<0) throw new Error("Ältere Version");
+      // A catalog revision identifies the entire dataset. Publish a new revision for every change.
+      if(remote.catalogVersion>release.catalogVersion) release=remote;
+      else release={...release,scriptVersion:remote.scriptVersion};
+      state="GitHub abgeglichen";
+      try { await bounded(()=>io.saveCache(release),500); } catch {}
+    } catch {state += " · GitHub nicht erreichbar/ungültig";}
+    const codeUpdate=compareVersion(release.scriptVersion,VERSION)>0;
+    return {release,updateStatus:state+" · PLU-Liste "+release.catalogVersion+(codeUpdate?" · Skript "+release.scriptVersion+" verfügbar (Userscripts aktualisieren)":"")};
+  }
+
+  const keypadApi = (function () { const module = { exports: {} };
+"use strict";
+
+// Shared by Node tests and the inlined browser helper. No site credentials,
+// private framework state or network requests are used here.
+const CONTROL_SELECTOR = 'button,[role="button"],input[type="button"]';
+const CANDIDATE_SELECTOR = `${CONTROL_SELECTOR},div,span,p`;
+const DIGITS = "0123456789";
+
+function attribute(element, name) {
+  return typeof element?.getAttribute === "function" ? element.getAttribute(name) ?? null : null;
+}
+
+function isVisible(element) {
+  if (!element || element.hidden || attribute(element, "hidden") !== null) return false;
+  if (typeof element.getClientRects === "function" && !element.getClientRects().length) return false;
+  const view = element.ownerDocument?.defaultView;
+  if (typeof view?.getComputedStyle === "function") {
+    const style = view.getComputedStyle(element);
+    if (style.display === "none" || style.visibility === "hidden" ||
+        style.visibility === "collapse" || style.opacity === "0") return false;
+  }
+  return true;
+}
+
+function contains(container, element) {
+  if (container === element) return true;
+  if (typeof container?.contains === "function") return container.contains(element);
+  for (let current = element?.parentElement; current; current = current.parentElement) {
+    if (current === container) return true;
+  }
+  return false;
+}
+
+function isControl(element) {
+  return element?.tagName === "BUTTON" || attribute(element, "role") === "button" ||
+    (element?.tagName === "INPUT" && String(element.type).toLowerCase() === "button");
+}
+
+function logicalControl(element, container) {
+  let control = null;
+  if (isControl(element)) control = element;
+  else if (typeof element?.closest === "function") control = element.closest(CONTROL_SELECTOR);
+  if (control && contains(container, control)) return control;
+  // The site may draw a keypad with plain DIVs containing SPAN/P labels.
+  // Clicking the visible leaf label bubbles to its DIV's click handler, while
+  // excluding non-leaf containers avoids treating row text as another key.
+  if (["DIV", "SPAN", "P"].includes(element?.tagName) &&
+      ![...(element.children || [])].some((child) => isVisible(child))) return element;
+  return null;
+}
+
+function keyLabel(element) {
+  const text = element.tagName === "INPUT" ? element.value :
+    (element.innerText ?? element.textContent ?? "");
+  const label = String(text || attribute(element, "aria-label") || "").trim();
+  return /^[0-9]$/.test(label) || label.toUpperCase() === "C" ? label.toUpperCase() : null;
+}
+
+function inspectKeypad(container) {
+  if (!container || typeof container.querySelectorAll !== "function") {
+    throw new Error("Keine Zifferntastatur ausgewählt.");
+  }
+  const digits = {};
+  let clear = null;
+  const seen = new Set();
+  for (const element of [container, ...container.querySelectorAll(CANDIDATE_SELECTOR)]) {
+    const control = logicalControl(element, container);
+    if (!control || seen.has(control) || !isVisible(control)) continue;
+    seen.add(control);
+    const label = keyLabel(control);
+    if (label === null) continue; // Ignore 00, comma, PLU/EAN, receipts, etc.
+    if (label === "C") {
+      if (clear && clear !== control) throw new Error("Die Löschtaste C ist mehrdeutig. Bitte die Tastatur genauer auswählen.");
+      clear = control;
+    } else {
+      if (digits[label] && digits[label] !== control) {
+        throw new Error(`Ziffer ${label} ist mehrdeutig. Bitte nur eine Zifferntastatur auswählen.`);
+      }
+      digits[label] = control;
+    }
+  }
+  const missing = [...DIGITS].filter((digit) => !digits[digit]);
+  if (missing.length) {
+    throw new Error(`Keine vollständige Zifferntastatur erkannt. Fehlende Ziffern: ${missing.join(", ")}.`);
+  }
+  return { digits, clear };
+}
+
+function findKeypad(start) {
+  if (!start) throw new Error("Bitte zuerst eine Ziffer der Bildschirmtastatur auswählen.");
+  let lastError = null;
+  for (let container = start; container; container = container.parentElement) {
+    // Do not assemble unrelated numeric controls from the entire page.
+    if (container.tagName === "BODY" || container.tagName === "HTML") break;
+    try { return { container, ...inspectKeypad(container) }; }
+    catch (error) { lastError = error; }
+  }
+  throw new Error(`Keine eindeutige Zifferntastatur im gewählten Bereich gefunden.${lastError ? ` ${lastError.message}` : ""}`);
+}
+
+function requireEnabled(control, label) {
+  if (!control || !isVisible(control) || typeof control.click !== "function") {
+    throw new Error(`Taste ${label} ist nicht sichtbar oder nicht anklickbar.`);
+  }
+  for (let element = control; element; element = element.parentElement) {
+    if (element.disabled || attribute(element, "disabled") !== null || element.inert ||
+        String(attribute(element, "aria-disabled")).toLowerCase() === "true") {
+      throw new Error(`Taste ${label} ist gesperrt (disabled).`);
+    }
+  }
+  // A numeric button must not submit an enclosing form as a side effect.
+  if (control.form && String(control.type).toLowerCase() === "submit") {
+    throw new Error(`Taste ${label} ist ein Submit-Button und wird nicht angeklickt.`);
+  }
+}
+
+async function pressKeypad(plu, options) {
+  if (typeof plu !== "string" || !/^[0-9]+$/.test(plu)) {
+    throw new Error("Die PLU muss eine nicht leere Zeichenfolge aus Ziffern sein.");
+  }
+  if (!options || typeof options.getContainer !== "function" ||
+      typeof options.getDisplay !== "function" || typeof options.isCurrent !== "function") {
+    throw new Error("Für die Tastatureingabe fehlen Container-, Anzeige- oder Artikelprüfung.");
+  }
+  const delayMs = options.delayMs ?? 80;
+  const settleTimeoutMs = options.settleTimeoutMs ?? 600;
+  const pollIntervalMs = options.pollIntervalMs ?? 40;
+  if (typeof delayMs !== "number" || !Number.isFinite(delayMs) || delayMs < 0 ||
+      typeof settleTimeoutMs !== "number" || !Number.isFinite(settleTimeoutMs) || settleTimeoutMs < 0 ||
+      typeof pollIntervalMs !== "number" || !Number.isFinite(pollIntervalMs) || pollIntervalMs <= 0 ||
+      (options.wait !== undefined && typeof options.wait !== "function")) {
+    throw new Error("Wartezeiten müssen endlich und nicht negativ sein, das Prüfintervall positiv; wait muss eine Funktion sein.");
+  }
+  const wait = options.wait || ((milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)));
+  const assertCurrent = () => {
+    if (!options.isCurrent()) throw new Error("Artikel oder Eingabeziel hat gewechselt; Eingabe abgebrochen.");
+  };
+  const readDisplay = () => {
+    const value = options.getDisplay();
+    if (value !== null && (typeof value !== "string" || !/^[0-9]*$/.test(value))) {
+      throw new Error("Die Zahlenanzeige ist ungültig; erwartet wird eine reine Ziffernfolge oder null.");
+    }
+    return value;
+  };
+  const readPad = () => inspectKeypad(options.getContainer());
+  const press = async (label) => {
+    const resolve = () => {
+      const pad = readPad();
+      const control = label === "C" ? pad.clear : pad.digits[label];
+      if (!control || !isVisible(control)) throw new Error(`Taste ${label} wurde während der Eingabe nicht gefunden.`);
+      return control;
+    };
+    const initialControl = resolve();
+    requireEnabled(initialControl, label);
+    assertCurrent();
+    const view = initialControl.ownerDocument?.defaultView;
+    if (typeof initialControl.dispatchEvent === "function" && typeof view?.MouseEvent === "function") {
+      // A bare click omits pointer/mouse handlers used by on-screen keypads.
+      const phases = typeof view.PointerEvent === "function" ?
+        ["pointerdown", "mousedown", "pointerup", "mouseup", "click"] :
+        ["mousedown", "mouseup", "click"];
+      for (const type of phases) {
+        assertCurrent();
+        const control = resolve();
+        const rect = control.getBoundingClientRect?.();
+        const down = type.endsWith("down");
+        const EventClass = type.startsWith("pointer") ? view.PointerEvent : view.MouseEvent;
+        const init = {
+          bubbles: true, cancelable: true, composed: true, view,
+          button: 0, buttons: down ? 1 : 0, detail: type.startsWith("pointer") ? 0 : 1,
+          clientX: rect ? rect.left + rect.width / 2 : 0,
+          clientY: rect ? rect.top + rect.height / 2 : 0,
+        };
+        if (type.startsWith("pointer")) Object.assign(init, { pointerId: 1, pointerType: "mouse", isPrimary: true });
+        control.dispatchEvent(new EventClass(type, init));
+      }
+    } else {
+      initialControl.click();
+    }
+    await wait(delayMs);
+    assertCurrent();
+  };
+  const verifyDisplay = (expected, label) => {
+    const value = readDisplay();
+    if (value !== null && value !== expected) {
+      throw new Error(`Abweichende Zahlenanzeige nach ${label}: erwartet ${JSON.stringify(expected)}, gelesen ${JSON.stringify(value)}.`);
+    }
+    return value;
+  };
+  const waitForDisplay = async (expected, previous, label) => {
+    let waited = 0;
+    for (;;) {
+      assertCurrent();
+      const value = readDisplay();
+      if (value === null || value === expected) return value;
+      if (value !== previous || waited >= settleTimeoutMs) {
+        throw new Error(`Abweichende Zahlenanzeige nach ${label}: erwartet ${JSON.stringify(expected)}, gelesen ${JSON.stringify(value)}.`);
+      }
+      const interval = Math.min(pollIntervalMs, settleTimeoutMs - waited);
+      await wait(interval);
+      waited += interval;
+    }
+  };
+
+  assertCurrent();
+  const initial = readDisplay();
+  if (initial !== null && initial !== "" && options.clearExisting !== true) return false;
+  const initialPad = readPad();
+  // Validate every required key before the first effect, including before C.
+  for (const digit of new Set(plu)) requireEnabled(initialPad.digits[digit], digit);
+  const shouldClear = initial !== null && initial !== "" && options.clearExisting === true;
+  if (shouldClear) requireEnabled(initialPad.clear, "C");
+
+  if (shouldClear) {
+    assertCurrent();
+    await press("C");
+    await waitForDisplay("", initial, "Löschen mit C");
+    if (readDisplay() !== "") throw new Error("Die Zahlenanzeige wurde durch C nicht nachweislich geleert. Eingabe abgebrochen.");
+  }
+
+  let expected = "";
+  for (const digit of plu) {
+    assertCurrent();
+    verifyDisplay(expected, "der vorherigen Eingabe");
+    const previous = expected;
+    // Resolve controls again for every phase: a render can replace their nodes.
+    await press(digit);
+    expected += digit;
+    await waitForDisplay(expected, previous, `Taste ${digit}`);
+  }
+  return true;
+}
+
+module.exports = { inspectKeypad, findKeypad, pressKeypad, isVisible };
+
+return module.exports; })();
+  const learningApi = (function () { const module = { exports: {} };
+"use strict";
+
+// Only explicit user-provided records or currently rendered learning content.
+// No requests, form values, framework state, or private response data are read.
+const BLOCKED_PATH = /testmodus|test-mode|quiz|exam|one-of-four/i;
+const HEADINGS = "h2,h3,h4,strong";
+const OMITTED_TAGS = new Set([
+  "INPUT", "TEXTAREA", "SELECT", "OPTION", "SCRIPT", "STYLE", "TEMPLATE", "NOSCRIPT",
+]);
+const HELPER_ID = "local-easyplu-helper";
+
+function cleanText(value) {
+  return String(value).replace(/\s+/g, " ").trim();
+}
+
+function normalizeCode(value, label) {
+  if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) return String(value);
+  if (typeof value === "string" && /^[0-9]+$/.test(value) && !/\s/.test(value)) return value;
+  throw new Error(`${label}: plu muss eine Ziffernfolge oder eine sichere nicht negative Ganzzahl sein.`);
+}
+
+function normalizeRecords(records, source) {
+  const result = [];
+  const names = new Map();
+  const seen = new Set();
+  for (let index = 0; index < records.length; index += 1) {
+    const item = records[index];
+    const label = `Artikeleintrag ${index + 1}`;
+    if (!item || typeof item !== "object" || Array.isArray(item)) {
+      throw new Error(`${label}: erwartet wird ein Produktobjekt mit name und plu; eine reine Nummernliste ist kein Artikelkatalog.`);
+    }
+    if (typeof item.name !== "string" || !cleanText(item.name)) {
+      throw new Error(`${label}: name muss ein nicht leerer Produktname sein.`);
+    }
+    const name = cleanText(item.name);
+    const plu = normalizeCode(item.plu, label);
+    let variant = null;
+    if (item.variant !== undefined && item.variant !== null) {
+      if (typeof item.variant !== "string" || !cleanText(item.variant)) {
+        throw new Error(`${label}: variant muss null oder ein nicht leerer Text sein.`);
+      }
+      variant = cleanText(item.variant);
+    }
+    if (item.notes !== undefined && (!Array.isArray(item.notes) ||
+        !item.notes.every((note) => typeof note === "string"))) {
+      throw new Error(`${label}: notes muss eine Liste von Texten sein.`);
+    }
+    const nameKey = name.toLocaleLowerCase("de-DE");
+    if (names.has(nameKey) && names.get(nameKey) !== plu) {
+      throw new Error(`Mehrdeutige PLU für „${name}“: ${names.get(nameKey)} und ${plu}. Bitte die Zuordnung in der Lernansicht oder im Import korrigieren.`);
+    }
+    names.set(nameKey, plu);
+    // A repeated displayed/imported pair is one product, even if optional notes
+    // or variant spelling differ. No arbitrary choice of a code is made.
+    const key = `${nameKey}\u0000${plu}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push({ name, plu, variant, source_ids: [source], notes: [...(item.notes || [])] });
+  }
+  return result;
+}
+
+function parseLearningRecords(data) {
+  const records = Array.isArray(data) ? data :
+    data && typeof data === "object" && Array.isArray(data.records) ? data.records : null;
+  if (!records) throw new Error("Der Import muss eine JSON-Liste von Produkten mit name/plu oder ein Objekt mit records enthalten.");
+  return normalizeRecords(records, "user_import");
+}
+
+function attribute(element, name) {
+  return typeof element?.getAttribute === "function" ? element.getAttribute(name) ?? null : null;
+}
+
+function parentOf(element) {
+  if (element?.parentElement) return element.parentElement;
+  const tree = typeof element?.getRootNode === "function" ? element.getRootNode() : null;
+  return tree?.host || element?.host || null;
+}
+
+function belongsToHelper(element) {
+  for (let current = element; current; current = parentOf(current)) {
+    if (current.id === HELPER_ID || attribute(current, "id") === HELPER_ID) return true;
+  }
+  return false;
+}
+
+function visible(element) {
+  if (!element || belongsToHelper(element) || OMITTED_TAGS.has(element.tagName)) return false;
+  const document = element.ownerDocument || (element.nodeType === 9 ? element : null);
+  const view = document?.defaultView;
+  for (let current = element; current; current = parentOf(current)) {
+    if (current.hidden || attribute(current, "hidden") !== null ||
+        String(attribute(current, "aria-hidden")).toLowerCase() === "true") return false;
+    if (typeof view?.getComputedStyle === "function" && current.nodeType !== 11) {
+      const style = view.getComputedStyle(current);
+      if (style.display === "none" || style.visibility === "hidden" ||
+          style.visibility === "collapse" || style.opacity === "0" ||
+          style.contentVisibility === "hidden") return false;
+    }
+  }
+  return typeof element.getClientRects !== "function" || element.getClientRects().length > 0;
+}
+
+function visibleText(element) {
+  if (!visible(element)) return "";
+  const nodes = element.childNodes;
+  if (nodes && nodes.length) {
+    const parts = [];
+    for (const node of nodes) {
+      if (node.nodeType === 3) parts.push(node.nodeValue ?? node.textContent ?? "");
+      else if (node.nodeType === 1 || node.tagName) parts.push(visibleText(node));
+    }
+    return cleanText(parts.join(" "));
+  }
+  // A leaf has no hidden descendants; this also permits small DOM test doubles.
+  return cleanText(element.innerText ?? element.textContent ?? "");
+}
+
+function query(root, selector) {
+  return typeof root?.querySelectorAll === "function" ? [...root.querySelectorAll(selector)] : [];
+}
+
+function tag(element) { return String(element?.tagName || "").toUpperCase(); }
+
+function cells(row) {
+  return [...(row.children || [])].filter((child) => ["TD", "TH"].includes(tag(child)));
+}
+
+function explicitCodes(text) {
+  const matches = [];
+  // Bare PLU needs a colon. A qualified label has to name the PLU number/code.
+  // A decimal, EAN label, price or an unlabelled number cannot become a PLU.
+  const pattern = /\bPLU(?:\s*:\s*|\s*[-–]?\s*(?:Nr\.?|Nummer|Code)\s*:?\s*)([0-9]+)(?![0-9A-Za-z.,])/gi;
+  for (const match of text.matchAll(pattern)) {
+    const after = text.slice(match.index + match[0].length);
+    if (/^\s*(?:€|EUR\b|Euro\b|\/\s*(?:kg|g|St))/i.test(after)) continue;
+    matches.push(match[1]);
+  }
+  return matches;
+}
+
+function productHeading(element) {
+  // A bold fragment inside a heading is not a second product name.
+  for (let parent = parentOf(element); parent; parent = parentOf(parent)) {
+    if (["H2", "H3", "H4", "STRONG"].includes(tag(parent))) return null;
+  }
+  const text = visibleText(element);
+  if (!text || /^[0-9\s.,€]+$/.test(text) || /\bPLU\b/i.test(text)) return null;
+  return text;
+}
+
+function collectVisibleLearningRecords(root, options = {}) {
+  if (!root || typeof root.querySelectorAll !== "function") {
+    throw new Error("Für den Lernimport fehlt eine geöffnete DOM-Lernansicht.");
+  }
+  const document = root.ownerDocument || (root.nodeType === 9 ? root : null);
+  const path = options.path ?? document?.defaultView?.location?.pathname ?? root.location?.pathname ?? "";
+  if (BLOCKED_PATH.test(String(path))) {
+    throw new Error("Aus Testmodus, Quiz oder Prüfung werden keine Lösungen oder Artikeldaten übernommen. Bitte eine Lernansicht öffnen.");
+  }
+  if (belongsToHelper(root)) return [];
+  const found = [];
+  const tables = tag(root) === "TABLE" ? [root, ...query(root, "table")] : query(root, "table");
+  for (const table of tables) {
+    if (!visible(table)) continue;
+    const rows = query(table, "tr").filter((row) => {
+      // Nested tables must not borrow the outer table's headers.
+      for (let current = parentOf(row); current && current !== table; current = parentOf(current)) {
+        if (tag(current) === "TABLE") return false;
+      }
+      return visible(row);
+    });
+    let nameColumn = -1;
+    let codeColumn = -1;
+    let headerRow = null;
+    for (const row of rows) {
+      const columns = cells(row);
+      if (columns.length !== 2 || columns.some((cell) => !visible(cell))) continue;
+      if (!columns.every((cell) => tag(cell) === "TH")) continue;
+      const labels = columns.map((cell) => visibleText(cell));
+      const pluIndex = labels.findIndex((label) => /^PLU(?:\s*[-–]?\s*(?:Nr\.?|Nummer|Code))?$/i.test(label));
+      const productIndex = labels.findIndex((label) => /^(?:Artikel|Produkt|Produktname|Name|Bezeichnung)$/i.test(label));
+      if (pluIndex >= 0 && productIndex >= 0 && pluIndex !== productIndex) {
+        codeColumn = pluIndex;
+        nameColumn = productIndex;
+        headerRow = row;
+        break;
+      }
+    }
+    if (!headerRow) continue;
+    for (const row of rows.slice(rows.indexOf(headerRow) + 1)) {
+      const columns = cells(row);
+      if (columns.length !== 2 || columns.some((cell) => !visible(cell)) ||
+          columns.some((cell) => tag(cell) === "TH" || Number(attribute(cell, "colspan") || 1) !== 1 ||
+            Number(attribute(cell, "rowspan") || 1) !== 1)) continue;
+      const name = visibleText(columns[nameColumn]);
+      const plu = visibleText(columns[codeColumn]);
+      if (name && /^[0-9]+$/.test(plu)) found.push({ name, plu });
+    }
+  }
+  const headings = ["H2", "H3", "H4", "STRONG"].includes(tag(root)) ?
+    [root, ...query(root, HEADINGS)] : query(root, HEADINGS);
+  for (const heading of headings) {
+    if (!visible(heading)) continue;
+    const name = productHeading(heading);
+    if (!name || name.length > 200) continue;
+    for (let card = parentOf(heading), depth = 0; card && depth < 4; card = parentOf(card), depth += 1) {
+      if (["BODY", "HTML", "MAIN", "TABLE", "TR", "THEAD", "TBODY"].includes(tag(card)) ||
+          !visible(card)) break;
+      const text = visibleText(card);
+      if (text.length > 500) break;
+      const codes = explicitCodes(text);
+      if (!codes.length) continue;
+      const peers = query(card, HEADINGS).filter((item) => visible(item) && productHeading(item));
+      // A layout wrapping several products is not a card for one heading.
+      const names = new Set(peers.map((item) => productHeading(item).toLocaleLowerCase("de-DE")));
+      if (names.size > 1) break;
+      if (codes.length !== 1) {
+        throw new Error(`Mehrdeutige PLU für „${name}“: In derselben Lernkarte stehen mehrere PLU-Angaben (${codes.join(", ")}).`);
+      }
+      found.push({ name, plu: codes[0] });
+      break;
+    }
+  }
+  return normalizeRecords(found, "easyplu_learning_page");
+}
+
+module.exports = { parseLearningRecords, collectVisibleLearningRecords };
+
+return module.exports; })();
+
+  const aliases = {
+    aepfel: "apfel", banane: "bananen", birne: "birnen",
+    gurke: "gurken", tomate: "tomaten", zwiebel: "zwiebeln",
+    aubergine: "auberginen", limette: "limetten", zitrone: "zitronen",
+    broccoli: "brokkoli", kiwis: "kiwi",
+  };
+
+  function normalize(text) {
+    return String(text ?? "").toLowerCase().replace(/ß/g, "ss")
+      .normalize("NFKD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/(\d)[,.](\d)/g, "$1.$2")
+      .replace(/(\d)([a-z])/g, "$1 $2")
+      .replace(/[^a-z0-9]+/g, " ").trim().split(/\s+/)
+      .map((part) => aliases[part] || part).join(" ");
+  }
+
+  // Ignore notes or promotional details after the first opening parenthesis.
+  // Keep the original article text for round-change detection.
+  function articleName(text) {
+    return String(text ?? "").split("(", 1)[0].trim();
+  }
+
+  function normalizeArticleName(text) {
+    return normalize(articleName(text));
+  }
+
+  function validateCodes(data) {
+    if (!Array.isArray(data) || !data.length) {
+      throw new Error("Die PLU-Datei muss eine nicht leere JSON-Liste enthalten.");
+    }
+    if (data.some((code) => typeof code !== "string" || !/^\d+$/.test(code))) {
+      throw new Error('Jede PLU muss eine Zeichenfolge aus Ziffern sein, zum Beispiel "55".');
+    }
+    return [...new Set(data)].sort((a, b) => {
+      const left = BigInt(a), right = BigInt(b);
+      return left < right ? -1 : left > right ? 1 : a.localeCompare(b);
+    });
+  }
+
+  function recordLabels(record) {
+    return [record.name, ...(Array.isArray(record.aliases) ? record.aliases : [])]
+      .filter((value) => typeof value === "string" && value.trim());
+  }
+
+  function matchCatalog(text, catalog, codes, overrides = []) {
+    const query = normalizeArticleName(text);
+    const empty = (status) => ({ status, plu: null, candidates: [] });
+    if (!query) return empty("empty");
+    const allowed = new Set(codes);
+    const valid = (r) => r && typeof r.name === "string" &&
+      typeof r.plu === "string" && allowed.has(r.plu);
+    const custom = overrides.filter(valid).filter((r) => recordLabels(r).some((label) => normalizeArticleName(label) === query));
+    const records = catalog.filter(valid);
+    const full = records.filter((r) => r.variant && recordLabels(r).some((label) => normalizeArticleName(`${label} ${r.variant}`) === query));
+    const selected = custom.length ? custom : full.length ? full :
+      records.filter((r) => recordLabels(r).some((label) => normalizeArticleName(label) === query));
+    if (!selected.length) return empty("not_found");
+    const candidates = [...new Map(selected.map((r) => [
+      `${r.plu}\u0000${r.name}\u0000${r.variant || ""}`, r,
+    ])).values()];
+    const numbers = [...new Set(candidates.map((r) => r.plu))];
+    const unconfirmedVariant = !custom.length && !full.length && selected.every((r) => !!r.variant);
+    const needsConfirmation = !custom.length && selected.every((r) => r.autofill === false);
+    const unique = numbers.length === 1 && !unconfirmedVariant && !needsConfirmation;
+    return {
+      status: unique ? "match" : "ambiguous",
+      plu: unique ? numbers[0] : null,
+      candidates,
+    };
+  }
+
+  function resolveCatalog(text, reference, codes, overrides = [], learned = []) {
+    if (!overrides.length && !learned.length) {
+      return { ...matchCatalog(text, reference, codes), origin: "reference" };
+    }
+    const query = normalizeArticleName(text);
+    const fullGroups = reference.filter((r) => r.variant && recordLabels(r).some((label) => normalizeArticleName(`${label} ${r.variant}`) === query));
+    const referenceGroups = fullGroups.length ? fullGroups :
+      reference.filter((r) => recordLabels(r).some((label) => normalizeArticleName(label) === query));
+    const labels = [text];
+    // A till abbreviation shared by different products cannot identify a personal mapping.
+    if (new Set(referenceGroups.map((r) => r.plu)).size === 1) {
+      const lookupLabels = (r) => recordLabels(r).map((label) =>
+        fullGroups.length && r.variant ? `${label} ${r.variant}` : label);
+      const otherLabels = new Set(reference.filter((r) => r.plu !== referenceGroups[0].plu)
+        .flatMap(lookupLabels).map(normalizeArticleName));
+      labels.push(...referenceGroups.flatMap(lookupLabels).filter((label) => !otherLabels.has(normalizeArticleName(label))));
+    }
+    const equivalent = new Set(labels.map(normalizeArticleName));
+    const belongs = (r) => recordLabels(r).some((label) => equivalent.has(normalizeArticleName(label)) ||
+      (r.variant && equivalent.has(normalizeArticleName(`${label} ${r.variant}`))));
+    const expand = (r) => {
+      if (!belongs(r)) return r;
+      const suffix = r.variant ? ` ${normalizeArticleName(r.variant)}` : "";
+      const expandedLabels = labels.map((label) => {
+        const normalized = normalizeArticleName(label);
+        // Variant records store base labels; matchCatalog appends the variant.
+        return suffix && normalized.endsWith(suffix) ? normalized.slice(0, -suffix.length) : label;
+      });
+      return { ...r, aliases: [...recordLabels(r).slice(1), ...labels, ...expandedLabels] };
+    };
+    const local = overrides.filter(belongs).map(expand);
+    const imported = learned.filter(belongs).map(expand);
+    const result = matchCatalog(text, imported.length ? imported : reference, codes, local);
+    const origin = result.candidates.some((r) => local.includes(r)) ? "manual" : imported.length ? "learning" : "reference";
+    return { ...result, origin };
+  }
+
+  function mergeLearningRecords(previous, incoming) {
+    const seen = new Map();
+    for (const record of incoming) {
+      const key = normalize(record.name);
+      if (seen.has(key) && seen.get(key) !== record.plu) {
+        throw new Error(`Widersprüchliche Zuordnungen für „${record.name}“: ${seen.get(key)} und ${record.plu}. Import abgebrochen.`);
+      }
+      seen.set(key, record.plu);
+    }
+    const merged = new Map();
+    for (const record of previous) merged.set(normalize(record.name), record);
+    for (const record of incoming) merged.set(normalize(record.name), record);
+    return [...merged.values()];
+  }
+
+  function isCurrentCandidate(code, expected, current) {
+    return current.fingerprint === expected && current.result.candidates.some((r) => r.plu === code);
+  }
+
+  const correctedCatalogLabels = new Map([["bioland susskartoffeln","89"],["bioland susskartoffel","89"],["kartoffeln suss bioland","89"],["bioland susskartofffel","89"],["gurken","310"],["gurken lose","310"],["blumenkohl","200"],["kohl blumenkohl","200"],["blumenkohl lose","200"],["mango","627"],["mango lose","627"],["rettich weiss","160"],["apfel pink lady","16"],["apfel pink lady lose","16"],["avocado","621"],["avocado lose","621"],["avocado vorger","621"],["bio ingwer","38"],["bio ingwer lose","38"],["ingwer bio","38"],["apfel grun fruchtig suss","15"],["apfel grun","15"],["apfel grun fruchtig suss lose","15"],["zwiebeln weiss suss","95"],["zwiebeln weiss suss lose","95"],["zwiebeln weiss","95"],["spritzkuchen bunt","980"],["spritzkuchen","980"],["spritzkuchen sort","980"],["crodot hazelnut","814"],["crodot hazelnut crocanti","814"],["herz erdbeerkuchen","823"],["herz erdb kuch","823"],["herz erdbeeren kuchen gezuckert","823"],["unser bestes","997"],["bicolor croissant","994"],["bicolor crois","994"],["bicolor croissant with cocoa filling","994"],["wild bread","867"],["wild bread mit ruchmehl","867"],["mandarinen mit blatt","654"],["mandarinnen mit blatt","654"],["schokolino","968"],["schokolino aktion kw 01 2027","968"],["romatomaten","98"],["roma tomaten","98"],["roma tomate","98"],["mini ovale pros","973"],["mini ovale prosciutto e mascarpone","973"],["speisekurbis mini muskat","49"],["speisekurbis muskat mini","49"],["kurbis musk kg","49"],["rosatomaten","46"],["tomaten rosa","46"],["rosa tomaten","46"],["rosa tomate","46"],["flammkuchen","903"],["flamkuchen","903"],["mandelflip","952"],["mandel flip","952"],["crosti","880"],["rusti","961"],["rustico hell","961"],["flammkuchen mit rohschinken und zwiebeln aktion kw 36","903"],["flammkuchen mit rohschinken und zwiebeln","903"],["croustille","880"],["marguerite hell mit kornern","732"],["vollkornbrotchen","717"],["vollkornbrotchen listung","717"],["nusshappen","681"],["nusshappen aktion","681"],["nusshapen","681"],["hefe erdbeer topfen stange","826"],["hefe erdbeer topfen stange aktion","826"],["schokoladenkrapfen","815"],["schokoladenkrapfen listung","815"],["grosser zwirbel","979"],["grosser zwirbel listung","979"],["pizza donut margherita","896"],["pizza donut margherita aktion","896"]]);
+
+  function migrateCorrectedRecords(records) {
+    return records.map((record) => {
+      const labels = recordLabels(record);
+      const corrected = new Set(labels.map((label) => correctedCatalogLabels.get(normalize(label))).filter(Boolean));
+      // Do not guess if a user-created record groups distinct products.
+      if (corrected.size !== 1) return record;
+      const [plu] = corrected;
+      return record.plu === plu ? record : { ...record, plu };
+    });
+  }
+
+  function initializeCatalogState(embeddedCodes, saved = {}, revision = CATALOG_REVISION) {
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
+    let codes = validateCodes(embeddedCodes);
+    try { if (saved.catalogRevision === revision && saved.codes) codes = validateCodes(saved.codes); } catch { /* use revised reference */ }
+    let overrides = Array.isArray(saved.overrides) ? saved.overrides.filter((r) =>
+      r && typeof r.name === "string" && r.name.trim() && typeof r.plu === "string" && /^\d+$/.test(r.plu)) : [];
+    let learned = [];
+    try { if (saved.learned) learned = learningApi.parseLearningRecords(saved.learned); } catch { /* ignore invalid saved import */ }
+    if (saved.catalogRevision !== revision) {
+      overrides = migrateCorrectedRecords(overrides);
+      learned = migrateCorrectedRecords(learned);
+    }
+    codes = validateCodes([...codes, ...overrides.map((r) => r.plu), ...learned.map((r) => r.plu)]);
+    return { codes, overrides, learned };
+  }
+
+  function createAutofill() {
+    let previous = null, lastField = null, pending = false, busy = false, generation = 0;
+    return {
+      observe(fingerprint, field) {
+        const changed = fingerprint !== previous || field !== lastField;
+        if (changed) { pending = true; generation += 1; }
+        previous = fingerprint;
+        lastField = field;
+        return changed;
+      },
+      request() { pending = true; generation += 1; },
+      complete() { pending = false; },
+      get pending() { return pending; },
+      attempt(enabled, current, apply) {
+        if (!enabled || !pending || busy || current.result.status !== "match") return false;
+        const started = generation;
+        busy = true;
+        function settle(success) {
+          busy = false;
+          if (success && generation === started) pending = false;
+          return !!success;
+        }
+        function fail(error) { busy = false; throw error; }
+        try {
+          const result = apply(current.result.plu, current.fingerprint, true);
+          return result && typeof result.then === "function" ?
+            Promise.resolve(result).then(settle, fail) : settle(result);
+        } catch (error) { return fail(error); }
+      },
+    };
+  }
+
+  function readProduct(element) {
+    if (!element) return "";
+    if (element.tagName === "IMG") {
+      return (element.getAttribute("alt") || element.getAttribute("aria-label") ||
+        element.getAttribute("title") || "").trim();
+    }
+    const text = (element.innerText ?? element.textContent ?? "").trim();
+    if (text) return text;
+    return (element.getAttribute("aria-label") || element.getAttribute("title") ||
+      element.querySelector?.("img[alt]")?.getAttribute("alt") || "").trim();
+  }
+
+  function createArticleReader(getElement, getManualText, clearManual) {
+    let manualContext = null;
+    function context() {
+      const element = getElement();
+      const text = readProduct(element);
+      const image = element?.tagName === "IMG" ? element : element?.querySelector?.("img");
+      const imageSource = image?.getAttribute("src") || "";
+      const imageSet = image?.getAttribute("srcset") || "";
+      const currentSource = image?.currentSrc || "";
+      return {
+        text,
+        observed: !!element && !!(text || imageSource || imageSet || currentSource),
+        fingerprint: JSON.stringify([text, imageSource, imageSet, currentSource]),
+      };
+    }
+    return {
+      bindManual() { manualContext = context().fingerprint; },
+      read() {
+        const current = context();
+        let manual = String(getManualText() || "").trim();
+        if (manual && manualContext !== current.fingerprint) {
+          clearManual();
+          manual = "";
+          manualContext = null;
+        }
+        return {
+          text: articleName(manual || current.text),
+          fingerprint: JSON.stringify([current.fingerprint, manual]),
+          observed: current.observed,
+        };
+      },
+    };
+  }
+
+  function isAnswerField(field) {
+    const tag = field?.tagName;
+    return tag === "TEXTAREA" || (tag === "INPUT" &&
+      ["text", "number", "tel", "search", ""].includes(field.type)) ||
+      !!field?.isContentEditable;
+  }
+
+  function readDisplay(element) {
+    if (!element) throw new Error("Die PLU-Anzeige wurde nicht gefunden. Bitte die leere Anzeige über der Tastatur auswählen.");
+    const raw = element.tagName === "INPUT" || element.tagName === "TEXTAREA" ?
+      element.value : element.innerText ?? element.textContent ?? "";
+    const value = String(raw ?? "").replace(/\s+/g, "");
+    if (value && !/^\d+$/.test(value)) {
+      throw new Error("Die gewählte PLU-Anzeige enthält keine reine Zahl. Bitte nur die Zahlenanzeige über der Tastatur auswählen.");
+    }
+    return value;
+  }
+
+  function fillField(field, plu) {
+    if (typeof plu !== "string" || !/^\d+$/.test(plu)) throw new Error("Ungültige PLU.");
+    if (!isAnswerField(field)) throw new Error("Bitte ein Text-, Zahlen- oder editierbares PLU-Feld auswählen.");
+    if (field.disabled || field.readOnly) throw new Error("Das gewählte PLU-Feld ist gesperrt.");
+    const view = field.ownerDocument.defaultView;
+    field.focus();
+    if (field.isContentEditable) {
+      field.textContent = plu;
+    } else {
+      const proto = field.tagName === "TEXTAREA" ? view.HTMLTextAreaElement.prototype : view.HTMLInputElement.prototype;
+      const setter = Object.getOwnPropertyDescriptor(proto, "value")?.set;
+      if (!setter) throw new Error("Für dieses Feld ist kein Werte-Setter verfügbar.");
+      setter.call(field, plu);
+    }
+    field.dispatchEvent(new view.Event("input", { bubbles: true, composed: true }));
+    field.dispatchEvent(new view.Event("change", { bubbles: true, composed: true }));
+  }
+
+  function createElementPicker(options) {
+    const doc = options.document, host = options.host;
+    let active = false, armedTarget = null, highlighted = null, oldOutline = "", oldPriority = "";
+    const inside = (event) => event.target === host ||
+      !!event.composedPath?.().includes(host) || !!host.contains?.(event.target);
+    const trustedLeft = (event) => event.isTrusted === true &&
+      (event.button === 0 || event.button === undefined);
+    function clearHighlight() {
+      if (!highlighted) return;
+      if (oldOutline) highlighted.style.setProperty("outline", oldOutline, oldPriority);
+      else highlighted.style.removeProperty("outline");
+      highlighted = null;
+    }
+    function hover(event) {
+      if (!active || event.isTrusted !== true || inside(event) || !event.target?.style) return;
+      clearHighlight();
+      highlighted = event.target;
+      oldOutline = highlighted.style.getPropertyValue("outline");
+      oldPriority = highlighted.style.getPropertyPriority("outline");
+      highlighted.style.setProperty("outline", "3px solid #ffab40", "important");
+    }
+    function arm(event) {
+      if (!active || !trustedLeft(event) || inside(event)) return;
+      armedTarget = event.target;
+      // Keep site pointer handlers from acting while the user chooses a field.
+      event.stopImmediatePropagation();
+    }
+    function pick(event) {
+      if (!active || !trustedLeft(event) || inside(event) || !armedTarget) return;
+      const target = armedTarget;
+      armedTarget = null;
+      if (event.target !== target && !target.contains?.(event.target) && !event.target?.contains?.(target)) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      try {
+        if (options.onPick(event.target) === false) return;
+        stop();
+        options.onComplete?.();
+      } catch (error) { options.onError?.(error); }
+    }
+    function keydown(event) {
+      if (active && event.isTrusted === true && event.key === "Escape") {
+        event.stopImmediatePropagation();
+        cancel();
+      }
+    }
+    const listeners = { pointerover: hover, pointerdown: arm, click: pick, keydown };
+    function start() {
+      if (active) return;
+      active = true;
+      for (const [name, listener] of Object.entries(listeners)) doc.addEventListener(name, listener, true);
+      options.onState?.(true);
+    }
+    function stop() {
+      if (!active) return;
+      active = false;
+      armedTarget = null;
+      clearHighlight();
+      for (const [name, listener] of Object.entries(listeners)) doc.removeEventListener(name, listener, true);
+      options.onState?.(false);
+    }
+    function cancel() {
+      if (!active) return;
+      stop();
+      options.onCancel?.();
+    }
+    return { start, stop, cancel, get active() { return active; } };
+  }
+
+  function isErrorMessage(value) {
+    const text = String(value ?? "").replace(/\s+/g, " ").trim();
+    if (!text || text.length > 240) return false;
+    return /^(?:(?:leider|das ist|das war|deine antwort ist|die antwort ist|die plu ist|die eingegebene plu ist|die eingabe ist)\s+)*(?:falsch|inkorrekt|nicht korrekt|nicht richtig|incorrect|wrong)(?=$|[.!:,;\s])/i.test(text) && !/^(?:falsch|incorrect|wrong)\s*(?:[:=]\s*)?\d+\s*(?:%|\/\s*\d+)?$/i.test(text)
+      || /^(?:falsche (?:antwort|plu|eingabe|nummer)|ungültige (?:plu|eingabe|nummer)|wrong (?:answer|plu)|incorrect (?:answer|plu)|bitte (?:versuche es|versuchen sie es) (?:erneut|noch einmal)|try again)(?=$|[.!:,;\s])/i.test(text);
+  }
+
+  // Wait for a stable, new article with a valid answer display. Never resubmit
+  // the previous article on a timeout or a missing/ambiguous page signal.
+  async function waitForAdvance(previous, options) {
+    const { read, assertActive, wait } = options;
+    const timeout = options.timeoutMs ?? 12000;
+    const interval = options.pollMs ?? 100;
+    const stability = options.stableMs ?? 700;
+    let candidate = null, since = 0;
+    for (let elapsed = 0; elapsed <= timeout; elapsed += interval) {
+      assertActive();
+      const state = read();
+      if (state.error) throw new Error(state.error);
+      if (state.finished) return "finished";
+      if (state.ready && state.fingerprint !== previous) {
+        if (state.fingerprint !== candidate) { candidate = state.fingerprint; since = elapsed; }
+        if (elapsed - since >= stability) return "advanced";
+      } else { candidate = null; }
+      if (elapsed < timeout) await wait(interval);
+    }
+    throw new Error("Nach dem Bestätigungsversuch kein eindeutiger Artikelwechsel innerhalb von 12 Sekunden. Bitte prüfen, ob der gewählte PLU-Knopf reagiert. Keine erneute Bestätigung.");
+  }
+
+  // One pointer gesture, matching the working numeric keypad implementation.
+  // Stop the gesture if the page already processed the answer on pointerup.
+  function pressConfirmation(button, isSameRound) {
+    const view = button.ownerDocument?.defaultView;
+    if (!isSameRound()) throw new Error("Artikel oder PLU vor Bestätigung geändert.");
+    if (typeof button.dispatchEvent !== "function" || typeof view?.MouseEvent !== "function") {
+      button.click();
+      return;
+    }
+    const rect = button.getBoundingClientRect();
+    const phases = typeof view.PointerEvent === "function" ?
+      ["pointerdown", "mousedown", "pointerup", "mouseup", "click"] :
+      ["mousedown", "mouseup", "click"];
+    for (const type of phases) {
+      if (!button.isConnected || !isSameRound()) return;
+      const pointer = type.startsWith("pointer");
+      const down = type.endsWith("down");
+      const EventClass = pointer ? view.PointerEvent : view.MouseEvent;
+      const init = {
+        bubbles: true, cancelable: true, composed: true, view,
+        button: 0, buttons: down ? 1 : 0, detail: pointer ? 0 : 1,
+        clientX: rect.left + rect.width / 2, clientY: rect.top + rect.height / 2,
+      };
+      if (pointer) Object.assign(init, { pointerId: 1, pointerType: "mouse", isPrimary: true });
+      button.dispatchEvent(new EventClass(type, init));
+    }
+  }
+
+  async function waitForConfirmButton(resolve, assertReady, wait, timeout = 2500) {
+    let lastError;
+    for (let elapsed = 0; elapsed <= timeout; elapsed += 50) {
+      assertReady();
+      try { return resolve(); } catch (error) { lastError = error; }
+      if (elapsed < timeout) await wait(50);
+    }
+    throw lastError;
+  }
+
+  const DEFAULT_SELECTORS = Object.freeze({
+    productSelector: 'h1[data-test="clamped-text"]',
+    inputSelector: 'input[data-testid="plu-number-input"]',
+    keypadSelector: 'div:nth-of-type(1) > div:nth-of-type(2) > div:nth-of-type(2)',
+    confirmSelector: 'div[data-testid="numpad_plu"]',
+  });
+
+  function configuredSelector(saved, key) {
+    return typeof saved[key] === "string" && saved[key].trim() ? saved[key].trim() : DEFAULT_SELECTORS[key] || "";
+  }
+
+  // Use the known keypad when valid; otherwise search only near the two
+  // known PLU controls, never assemble unrelated numeric controls globally.
+  function resolveKeypad(candidates, anchors, api = keypadApi) {
+    const valid = candidates.filter((el) => {
+      try { api.inspectKeypad(el); return true; } catch { return false; }
+    });
+    if (valid.length === 1) return valid[0];
+    if (valid.length > 1) throw new Error("Mehrere Zifferntastaturen erkannt. Bitte die richtige auswählen.");
+    const found = new Set();
+    for (const anchor of anchors) {
+      try { found.add(api.findKeypad(anchor).container); } catch { /* not near a complete keypad */ }
+    }
+    if (found.size > 1) throw new Error("Mehrere Zifferntastaturen erkannt. Bitte die richtige auswählen.");
+    return [...found][0] || null;
+  }
+
+  function mount(doc, embedded) {
+    const win = doc.defaultView;
+    const storageKey = "local.easyplu.helper.v1";
+    let saved = {};
+    try { saved = JSON.parse(win.localStorage.getItem(storageKey) || "{}"); } catch { /* storage optional */ }
+    if (!saved || typeof saved !== "object" || Array.isArray(saved)) saved = {};
+    const revision = embedded.catalogVersion ? "github-catalog-" + embedded.catalogVersion : CATALOG_REVISION;
+    let { codes, overrides, learned } = initializeCatalogState(embedded.codes, saved, revision);
+    let auto = false, picker = null, entering = false, targetIdentity = null;
+    const autofill = createAutofill();
+    let runId = 0, running = false, halted = false, submitted = 0;
+    const wait = (ms) => new Promise((resolve) => win.setTimeout(resolve, ms));
+
+    const host = doc.createElement("div");
+    host.id = "local-easyplu-helper";
+    host.style.cssText = "all:initial;font:14px/1.4 system-ui,sans-serif;color:#f5f7ff;color-scheme:dark;position:fixed;left:16px;bottom:16px;z-index:2147483646;";
+    const shadow = host.attachShadow({ mode: "open" });
+    shadow.innerHTML = `
+      <style>
+        :host{font:14px/1.4 system-ui,sans-serif;color:#eaf0ff;color-scheme:dark}
+        *{box-sizing:border-box}section{font:14px/1.4 system-ui,sans-serif;color:#f5f7ff;width:350px;max-width:calc(100vw - 32px);background:#172036;border:1px solid #495974;border-radius:12px;box-shadow:0 8px 40px #0006;overflow:hidden}
+        header{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:#24314b;cursor:move;touch-action:none;user-select:none}
+        header strong{font-size:15px}#body{padding:12px;max-height:58vh;max-height:min(58vh, calc(100dvh - 210px));overflow:auto}
+        #run-controls{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-bottom:1px solid #495974}
+        #auto{display:block;width:100%;min-height:56px;padding:12px 16px;font-size:19px;font-weight:800;letter-spacing:.02em;background:#15803d;border:1px solid #4ade80;border-radius:9px;color:white;touch-action:manipulation}
+        #auto:hover:not(:disabled){background:#166534}
+        #auto[data-running="true"]{background:#b91c1c;border-color:#fca5a5}
+        #auto[data-running="true"]:hover:not(:disabled){background:#991b1b}
+        #auto:disabled{opacity:.65;cursor:default}
+        #auto:focus-visible{outline:2px solid #fff;outline-offset:2px}
+        #run-controls #status{font-size:12px;margin:0;max-height:82px;overflow:auto}
+        p{margin:0 0 10px}small{display:block;color:#b8c6dc;margin:6px 0 10px;font-size:12px}
+        button,.file{font:inherit;background:#34486a;border:1px solid #607697;color:#fff;border-radius:6px;padding:7px 9px;cursor:pointer;display:inline-block}
+        button:hover,.file:hover{background:#435d88}button:disabled{opacity:.5;cursor:default}
+        input[type=text],select{font:inherit;width:100%;padding:7px;background:#10182a;border:1px solid #607697;color:#fff;border-radius:5px;margin:4px 0 8px}
+        input::placeholder{color:#b8c6dc;opacity:1}label,p,summary,#status{color:#f5f7ff}
+        label{display:block;font-size:12px}label.inline{display:flex;gap:7px;align-items:center;font-size:14px;margin:10px 0}
+        .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}#status{white-space:pre-wrap;overflow-wrap:anywhere;padding:9px;background:#10182a;border-radius:5px;margin:8px 0}
+        #choices button{display:block;text-align:left;width:100%;margin-top:6px}details{margin-top:12px}summary{cursor:pointer}.hidden{display:none!important}
+        #selection-banner{background:#153f65;color:#fff;border:2px solid #8fcaff;border-radius:6px;padding:10px;margin:8px 0}#selection-message{display:block;margin-bottom:8px}
+      </style>
+      <section aria-label="PLU-Eingabehilfe">
+        <header><strong>PLU-Eingabehilfe · ${VERSION}</strong><button id="collapse" aria-label="Fenster ein- oder ausklappen">−</button></header>
+        <div id="run-controls">
+          <button type="button" id="auto" data-running="false">▶ START</button>
+          <div id="status" role="status" aria-live="polite"></div>
+        </div>
+        <div id="body">
+          <p id="count"></p>
+          <p id="catalog-status"></p>
+          <small id="github-status"></small>
+          <div class="row"><label class="file">PLU-Datei laden<input id="file" type="file" accept=".json,application/json" class="hidden"></label></div>
+          <label>Eingabeart<select id="entry-mode"><option value="keypad">Bildschirm-Zifferntastatur</option><option value="field">Editierbares Eingabefeld</option></select></label>
+          <div class="row"><button id="pick-product">Artikelanzeige wählen</button><button id="pick-input">PLU-Anzeige wählen</button><button id="pick-keypad">Zifferntastatur wählen</button></div>
+          <div id="selection-banner" class="hidden" role="status"><strong id="selection-message"></strong><button id="cancel-pick">Auswahl abbrechen</button></div>
+          <small>Felder werden automatisch erkannt. Nur bei Problemen manuell auswählen. Das Hilfsfenster kann am Kopf verschoben werden.</small>
+          <label>Artikelname, falls das Bild keinen Namen enthält<input id="manual-name" type="text" placeholder="Optional, z. B. Bananen" autocomplete="off"></label>
+          <button id="fill">Passende PLU einfügen</button>
+          <div class="row"><button id="pick-confirm">Grünen PLU-Knopf wählen</button><button id="pick-finish">Testende wählen (optional)</button></div>
+          <small>Bestätigt jede eindeutige PLU einmal. Fehleranzeigen werden automatisch erkannt; keine Auswahl nötig. Stoppt auch bei unklaren Zuordnungen oder fehlendem Artikelwechsel.</small>
+          <div id="choices"></div>
+          <details><summary>PLUs aus Learning übernehmen</summary>
+            <small>In „Learning“ eine Ansicht mit sichtbaren Artikelnamen und PLU-Nummern öffnen. Übernommene Werte haben Vorrang vor der öffentlichen Referenzliste.</small>
+            <div class="row"><button id="collect-learning">Sichtbare Lernliste übernehmen</button><label class="file">Artikelliste laden<input id="learning-file" type="file" accept=".json,application/json" class="hidden"></label></div>
+            <div class="row"><button id="export-learning">Artikelliste exportieren</button><button id="export-codes">PLU-Nummern exportieren</button></div>
+          </details>
+          <details><summary>Felder und eigene Zuordnung</summary>
+            <label>CSS-Auswahl der Artikelanzeige<input id="product-selector" type="text" autocomplete="off"></label>
+            <label>CSS-Auswahl des PLU-Felds<input id="input-selector" type="text" autocomplete="off"></label>
+            <label>CSS-Auswahl der Zifferntastatur<input id="keypad-selector" type="text" autocomplete="off"></label>
+            <label>CSS-Auswahl des grünen PLU-Knopfs<input id="confirm-selector" type="text" autocomplete="off"></label>
+            <label>Zusätzlicher CSS-Selektor für Fehler (optional)<input id="error-selector" type="text" autocomplete="off" placeholder="Leer lassen für automatische Erkennung"></label>
+            <label>CSS-Auswahl des Testendes (optional)<input id="finish-selector" type="text" autocomplete="off"></label>
+            <button id="save-selectors">Felder speichern</button>
+            <label>Bekannte PLU für den aktuellen Artikel<input id="custom-code" type="text" inputmode="numeric" autocomplete="off"></label>
+            <div class="row"><button id="save-mapping">Zuordnung speichern</button><button id="clear-mapping">Eigene Zuordnungen löschen</button></div>
+          </details>
+          <small>Öffentliche Artikelzuordnungen, aktuelle Gültigkeit ungeprüft. Bei mehreren Nummern ist eine Auswahl nötig. Automatisches Bestätigen erfolgt nur bei aktiviertem Testlauf.</small>
+        </div>
+      </section>`;
+    doc.documentElement.append(host);
+    const $ = (id) => shadow.getElementById(id);
+    const status = (text) => { $("status").textContent = text; };
+    $("github-status").textContent = embedded.updateStatus || "Lokale Liste";
+    function updateRunButton() {
+      const button = $("auto");
+      button.textContent = auto ? "■ STOPP" : running ? "Stoppt …" : "▶ START";
+      button.dataset.running = String(auto);
+      button.disabled = running && !auto;
+    }
+    $("product-selector").value = configuredSelector(saved, "productSelector");
+    $("input-selector").value = configuredSelector(saved, "inputSelector");
+    $("keypad-selector").value = configuredSelector(saved, "keypadSelector");
+    $("entry-mode").value = saved.entryMode === "field" ? "field" : "keypad";
+    for (const [id, key] of [["confirm-selector", "confirmSelector"], ["error-selector", "errorSelector"], ["finish-selector", "finishSelector"]]) {
+      $(id).value = configuredSelector(saved, key);
+    }
+
+    function updateMode() {
+      const keypad = $("entry-mode").value === "keypad";
+      $("pick-keypad").classList.toggle("hidden", !keypad);
+      $("pick-input").textContent = keypad ? "PLU-Anzeige wählen" : "PLU-Feld wählen";
+    }
+    updateMode();
+
+    function persist() {
+      try {
+        win.localStorage.setItem(storageKey, JSON.stringify({
+          productSelector: $("product-selector").value.trim(),
+          inputSelector: $("input-selector").value.trim(),
+          keypadSelector: $("keypad-selector").value.trim(),
+          confirmSelector: $("confirm-selector").value.trim(),
+          errorSelector: $("error-selector").value.trim(),
+          finishSelector: $("finish-selector").value.trim(),
+          entryMode: $("entry-mode").value, catalogRevision: revision, codes, overrides, learned,
+        }));
+      } catch { status("Einstellungen konnten im Browser nicht gespeichert werden. Die Hilfe funktioniert in dieser Sitzung weiter."); }
+    }
+
+    function elementAt(id) {
+      const selector = $(id).value.trim();
+      const matches = selector ? [...doc.querySelectorAll(selector)].filter(visibleOnPage) : [];
+      if (id === "keypad-selector") {
+        return resolveKeypad(matches, [...visibleMatches("confirm-selector"), ...visibleMatches("input-selector")]);
+      }
+      if (!selector) return null;
+      if (matches.length > 1) throw new Error("Die Feldauswahl trifft auf mehrere sichtbare Elemente zu. Bitte den Bereich erneut auswählen.");
+      return matches[0] || null;
+    }
+
+    const articleReader = createArticleReader(
+      () => elementAt("product-selector"),
+      () => $("manual-name").value,
+      () => { $("manual-name").value = ""; },
+    );
+    function product() { return articleReader.read(); }
+
+    function lookup() {
+      const current = product();
+      return { ...current, result: resolveCatalog(current.text, embedded.catalog, codes, overrides, learned) };
+    }
+
+    function setupHint(current) {
+      if (!current.observed) return "Schritt 1: Auf „Artikelanzeige wählen“ und danach auf den Produktnamen über dem Bild klicken.";
+      if (!elementAt("input-selector")) return "Schritt 2: Auf „PLU-Anzeige wählen“ und danach auf das leere Zahlenfeld neben C klicken.";
+      if ($("entry-mode").value === "keypad" && !elementAt("keypad-selector")) {
+        return "Schritt 3: Auf „Zifferntastatur wählen“ und danach auf eine blaue Zahlentaste klicken.";
+      }
+      return null;
+    }
+
+    function visibleOnPage(el) {
+      if (el === host || host.contains(el) || !keypadApi.isVisible(el)) return false;
+      for (let node = el; node; node = node.parentElement) {
+        const css = win.getComputedStyle(node);
+        if (node.hidden || css.display === "none" || css.visibility === "hidden" ||
+            css.visibility === "collapse" || css.opacity === "0" || node.getAttribute("aria-hidden") === "true") return false;
+      }
+      return true;
+    }
+
+    function visibleMatches(id) {
+      const selector = $(id).value.trim();
+      return selector ? [...doc.querySelectorAll(selector)].filter(visibleOnPage) : [];
+    }
+
+    let observedError = "";
+    function detectPageError() {
+      const errors = visibleMatches("error-selector");
+      if (errors.length) {
+        const message = errors.map((el) => (el.innerText || el.textContent || "").trim()).filter(Boolean).join(" | ");
+        return `Fehleranzeige erkannt${message ? ": " + message : "."}`;
+      }
+      // Inspect only visible UI messages; never read private app state.
+      const candidates = doc.querySelectorAll('[role="alert"],[role="alertdialog"],[aria-live],dialog,p,span,div,strong,h1,h2,h3,h4,label,li,small,section');
+      for (const el of candidates) {
+        if (el.closest('button,a,input,select,textarea,nav,header,footer')) continue;
+        if (!isErrorMessage(el.textContent) || !visibleOnPage(el)) continue;
+        const message = (el.innerText || el.textContent || "").trim();
+        if (isErrorMessage(message)) return `Fehleranzeige erkannt: ${message}`;
+      }
+      return "";
+    }
+
+    function pageError() {
+      return observedError || detectPageError();
+    }
+
+    function confirmButton() {
+      const matches = visibleMatches("confirm-selector");
+      if (matches.length !== 1) throw new Error("Der grüne PLU-Knopf ist nicht eindeutig sichtbar.");
+      const button = matches[0];
+      for (let el = button; el; el = el.parentElement) {
+        if (el.disabled || el.inert || el.hasAttribute("disabled") || el.getAttribute("aria-disabled") === "true") {
+          throw new Error("Der grüne PLU-Knopf ist gesperrt.");
+        }
+      }
+      if (typeof button.click !== "function") throw new Error("Der grüne PLU-Knopf ist nicht anklickbar.");
+      return button;
+    }
+
+    function stopTest(message, finished = false) {
+      auto = false;
+      runId += 1;
+      halted = true;
+      updateRunButton();
+      status(`${finished ? "Test beendet" : "Automatik gestoppt"} · ${submitted} Bestätigungsversuch(e)\n${message}`);
+    }
+
+    async function runTest() {
+      if (running) { updateRunButton(); return; }
+      running = true;
+      auto = true;
+      updateRunButton();
+      halted = false;
+      submitted = 0;
+      const token = ++runId;
+      const configIds = ["entry-mode", "product-selector", "input-selector", "keypad-selector", "confirm-selector", "error-selector", "finish-selector"];
+      const config = configIds.map((id) => $(id).value);
+      const assertActive = () => {
+        if (!auto || token !== runId || !host.isConnected || picker) throw new Error("Testlauf abgebrochen.");
+        if (configIds.some((id, i) => $(id).value !== config[i])) throw new Error("Konfiguration während des Testlaufs geändert.");
+      };
+      const checkError = () => { const error = pageError(); if (error) throw new Error(error); };
+      let errorObserver;
+      observedError = "";
+      try {
+        if (!$("confirm-selector").value.trim()) {
+          throw new Error("Bitte den grünen PLU-Knopf konfigurieren.");
+        }
+        // Validate the optional end selector before the first submission.
+        for (const id of ["confirm-selector", "error-selector", "finish-selector"]) {
+          if ($(id).value.trim()) doc.querySelectorAll($(id).value.trim());
+        }
+        persist();
+        if (typeof win.MutationObserver === "function") {
+          errorObserver = new win.MutationObserver(() => {
+            if (!auto || token !== runId || observedError) return;
+            try {
+              observedError = detectPageError();
+              if (observedError) stopTest(observedError);
+            } catch (error) {
+              stopTest(`Fehler bei der Überwachung: ${error.message}`);
+            }
+          });
+          errorObserver.observe(doc.documentElement, { subtree: true, childList: true, attributes: true, characterData: true });
+        }
+        for (;;) {
+          assertActive(); checkError();
+          if (visibleMatches("finish-selector").length) { stopTest("Die gewählte Abschlussanzeige ist sichtbar.", true); return; }
+          const current = lookup();
+          const hint = setupHint(current);
+          if (hint) throw new Error(hint);
+          if (current.result.status !== "match") {
+            render(current);
+            throw new Error(`Artikel: ${current.text || "unbekannt"}\nKeine eindeutige PLU (${current.result.status}).`);
+          }
+          const code = current.result.plu;
+          status(`Artikel: ${current.text} · PLU-Eingabe folgt …`);
+          await wait(UI_TIMING.articleMs);
+          assertActive(); checkError();
+          if (!isCurrentCandidate(code, current.fingerprint, lookup())) {
+            throw new Error("Artikel oder Zuordnung hat sich während der Wartezeit geändert.");
+          }
+          // An already entered correct PLU can be reused. Otherwise apply()
+          // replaces the old value and verifies the new one before submitting.
+          if (readDisplay(elementAt("input-selector")) !== code) {
+            if (!await apply(code, current.fingerprint, true)) throw new Error("PLU konnte nicht sicher eingetragen werden.");
+          }
+          assertActive(); checkError();
+          if (!isCurrentCandidate(code, current.fingerprint, lookup()) || readDisplay(elementAt("input-selector")) !== code) {
+            throw new Error("Artikel oder Zahlenanzeige hat sich vor der Bestätigung geändert.");
+          }
+          const sameRound = () => {
+            assertActive(); checkError();
+            const next = lookup();
+            const field = elementAt("input-selector");
+            return isCurrentCandidate(code, current.fingerprint, next) && !!field && readDisplay(field) === code;
+          };
+          status(`Artikel: ${current.text} · PLU ${code} eingegeben. Warte auf PLU-Knopf …`);
+          await wait(UI_TIMING.confirmMs);
+          if (!sameRound()) throw new Error("Artikel oder PLU vor Bestätigung geändert.");
+          const button = await waitForConfirmButton(confirmButton, () => {
+            if (!sameRound()) throw new Error("Artikel oder PLU vor Bestätigung geändert.");
+          }, wait);
+          // Exactly one gesture per round, no automatic retries.
+          pressConfirmation(button, sameRound);
+          submitted += 1;
+          assertActive(); checkError();
+          status(`Artikel: ${current.text} · PLU ${code}: Bestätigung ausgelöst\n${submitted} Bestätigungsversuch(e). Warte auf den nächsten Artikel …`);
+          const outcome = await waitForAdvance(current.fingerprint, {
+            assertActive, wait,
+            read: () => {
+              const error = pageError();
+              if (error) return { error };
+              if (visibleMatches("finish-selector").length) return { finished: true };
+              const next = product();
+              const field = elementAt("input-selector");
+              if (field) readDisplay(field); // Reject an invalid display, but accept existing digits.
+              return { fingerprint: next.fingerprint, ready: next.observed && !!next.text && !!field };
+            },
+          });
+          if (outcome === "finished") { stopTest("Die gewählte Abschlussanzeige ist sichtbar.", true); return; }
+        }
+      } catch (error) {
+        if (token === runId) stopTest(error.message || String(error));
+      } finally { errorObserver?.disconnect(); running = false; updateRunButton(); }
+    }
+
+    async function apply(code, expected, automatic = false) {
+      if (entering) { status("Eine PLU-Eingabe läuft bereits."); return false; }
+      const current = lookup();
+      if (!isCurrentCandidate(code, expected, current)) throw new Error("Artikel oder Zuordnung wurde geändert. Bitte die neue Auswahl prüfen.");
+      if (!codes.includes(code)) throw new Error("Diese PLU ist nicht in der geladenen Datei enthalten.");
+      if (!current.observed && (automatic || $("entry-mode").value === "keypad")) {
+        throw new Error("Bitte zuerst den Artikelnamen oder das Produktbild auf der Website auswählen, damit ein Artikelwechsel erkannt werden kann.");
+      }
+      const field = elementAt("input-selector");
+      if (!field) throw new Error("Das PLU-Feld wurde nicht gefunden. Bitte im geöffneten Test auswählen.");
+
+      const mode = $("entry-mode").value;
+      const selectors = [$("product-selector").value, $("input-selector").value, $("keypad-selector").value];
+      entering = true;
+      try {
+        if (mode === "keypad") {
+          if (!elementAt("keypad-selector")) throw new Error("Bitte zuerst die Zifferntastatur auswählen und dazu eine ihrer Zahlentasten anklicken.");
+          status(`Artikel: ${current.text}\nPLU ${code} wird über die Zifferntastatur eingetragen …`);
+          const success = await keypadApi.pressKeypad(code, {
+            delayMs: UI_TIMING.digitMs,
+            getContainer: () => elementAt("keypad-selector"),
+            getDisplay: () => readDisplay(elementAt("input-selector")),
+            isCurrent: () => {
+              if (automatic && pageError()) throw new Error(pageError());
+              return host.isConnected && !picker && codes.includes(code) && isCurrentCandidate(code, expected, lookup()) &&
+              $("entry-mode").value === mode && (!automatic || auto) &&
+              selectors.every((selector, i) => selector === $(
+                ["product-selector", "input-selector", "keypad-selector"][i]).value);
+            },
+            clearExisting: true,
+          });
+          if (!success) { status("PLU konnte nicht eingetragen werden."); return false; }
+        } else {
+          fillField(field, code);
+        }
+        if (!automatic) autofill.complete();
+        status(`Artikel: ${current.text}\nPLU ${code} eingefügt.${automatic ? "" : " Zum Bestätigen den grünen PLU-Knopf selbst drücken."}`);
+        return true;
+      } finally { entering = false; }
+    }
+
+    function render(current) {
+      const { text, result, fingerprint } = current;
+      $("choices").replaceChildren();
+      const hint = setupHint(current);
+      if (hint) { status(`${text ? `Artikel: ${text}\n` : ""}${hint}`); return; }
+      if (!text) {
+        status("Artikelanzeige auf der Website auswählen. Bei einem Bild ohne Beschriftung den Artikelnamen oben eintragen.");
+      } else if (result.status === "not_found") {
+        status(`Artikel: ${text}\nKeine belegte Zuordnung im bereinigten Katalog. Die Nummer in „Learning“ übernehmen oder eine bekannte eigene Zuordnung speichern.`);
+      } else if (result.status === "ambiguous") {
+        status(`Artikel: ${text}\nNummer oder Verkaufsform ist nicht eindeutig. Die passende Variante auswählen:`);
+        const seen = new Set();
+        for (const record of result.candidates) {
+          const label = `${record.name}${record.variant ? ` · ${record.variant}` : ""} → ${record.plu}`;
+          if (seen.has(label)) continue;
+          seen.add(label);
+          const button = doc.createElement("button");
+          button.textContent = label;
+          button.addEventListener("click", async () => {
+            if (running) { stopTest("Manuelle Auswahl angefordert. Bitte erneut klicken, sobald die Automatik beendet ist."); return; }
+            try { await apply(record.plu, fingerprint); } catch (error) { status(error.message); }
+          });
+          $("choices").append(button);
+        }
+      } else {
+        const source = result.origin === "learning" ? "übernommene Lernliste" :
+          result.origin === "manual" ? "eigene Zuordnung" :
+          result.candidates.some((r) => r.source_ids?.includes("user_confirmation")) ? "von dir für diesen Test bestätigt" :
+          "öffentliche Referenz, Filialstand ungeprüft";
+        status(`Artikel: ${text}\nPLU: ${result.plu}\nQuelle: ${source}`);
+      }
+    }
+
+    async function refresh(force = false) {
+      if (running) {
+        if (force && auto) stopTest("Einstellung geändert. Bitte den Testlauf erneut starten.");
+        return null;
+      }
+      if (halted && !force) return null;
+      try {
+        const current = lookup();
+        const field = elementAt("input-selector");
+        const pad = $("entry-mode").value === "keypad" ? elementAt("keypad-selector") : null;
+        if (!targetIdentity || targetIdentity.field !== field || targetIdentity.pad !== pad) targetIdentity = { field, pad };
+        const changed = autofill.observe(current.fingerprint, targetIdentity);
+        if (force) autofill.request();
+        if (!changed && !force) return current;
+        if (changed || force) render(current);
+        if (setupHint(current)) return current;
+        return current;
+      } catch (error) { status(error.message); return null; }
+    }
+
+    function selectorFor(element) {
+      const escape = win.CSS.escape;
+      const unique = (s) => doc.querySelectorAll(s).length === 1;
+      for (const attr of ["id", "data-testid", "data-test", "name"]) {
+        const value = element.getAttribute(attr);
+        if (!value) continue;
+        const candidate = attr === "id" ? `#${escape(value)}` :
+          `${element.localName}[${attr}="${escape(value)}"]`;
+        if (unique(candidate)) return candidate;
+      }
+      const parts = [];
+      for (let el = element; el && el.nodeType === 1; el = el.parentElement) {
+        const siblings = el.parentElement ? [...el.parentElement.children].filter((s) => s.localName === el.localName) : [el];
+        parts.unshift(`${el.localName}:nth-of-type(${siblings.indexOf(el) + 1})`);
+        const path = parts.join(" > ");
+        if (unique(path)) return path;
+      }
+      throw new Error("Für dieses Element konnte keine eindeutige Feldauswahl erstellt werden.");
+    }
+
+    function startPicker(target) {
+      if (running) { stopTest("Feldauswahl angefordert. Bitte nach Ende der laufenden Eingabe erneut auswählen."); return; }
+      if (entering) { status("Bitte die laufende PLU-Eingabe abwarten."); return; }
+      if (picker) picker();
+      const keypad = $("entry-mode").value === "keypad";
+      const messages = {
+        input: keypad ? "Jetzt die leere Zahlenanzeige über der Zifferntastatur anklicken. Esc bricht ab." : "Jetzt das PLU-Eingabefeld auf der Website anklicken. Esc bricht ab.",
+        keypad: "Jetzt eine Zahlentaste der Bildschirmtastatur anklicken. Esc bricht ab.",
+        product: "Jetzt den Artikelnamen oder das Produktbild auf der Website anklicken. Esc bricht ab.",
+        confirm: "Jetzt den grünen PLU-Bestätigungsknopf auf der Website anklicken. Esc bricht ab.",
+        error: "Jetzt die sichtbare Fehleranzeige einer falschen Antwort anklicken. Esc bricht ab.",
+        finish: "Jetzt die sichtbare Abschlussanzeige des Tests anklicken. Esc bricht ab.",
+      };
+      status(messages[target]);
+      $("body").classList.remove("hidden");
+      $("collapse").textContent = "−";
+      const controller = createElementPicker({
+        document: doc, host,
+        onPick(element) {
+          let selected = target === "input" && !keypad ? element.closest("input,textarea,[contenteditable=true],[contenteditable='']") : element;
+          if (target === "input" && !keypad && !isAnswerField(selected)) {
+            throw new Error("Bitte direkt ein editierbares PLU-Eingabefeld anklicken. Die Auswahl bleibt aktiv.");
+          }
+          if (target === "keypad") selected = keypadApi.findKeypad(selected).container;
+          if (target === "confirm") selected = selected.closest("button,[role=button],input[type=button],input[type=submit]") || selected;
+          if (target === "input" && keypad) {
+            // Prefer the surrounding input when an inner span of its display was clicked.
+            selected = selected.closest("input,textarea") || selected;
+            readDisplay(selected);
+          }
+          $({ input: "input-selector", product: "product-selector", keypad: "keypad-selector", confirm: "confirm-selector", error: "error-selector", finish: "finish-selector" }[target]).value = selectorFor(selected);
+          persist();
+          return true;
+        },
+        onState(active) {
+          picker = active ? () => controller.cancel() : null;
+          $("selection-banner").classList.toggle("hidden", !active);
+          $("selection-message").textContent = active ? messages[target] : "";
+        },
+        onComplete() { refresh(true); },
+        onCancel() { status("Feldauswahl abgebrochen."); },
+        onError(error) { status(`${error.message}\nDie Auswahl bleibt aktiv. Ein anderes Element anklicken oder Esc drücken.`); },
+      });
+      controller.start();
+    }
+
+    function updateCounts() {
+      $("count").textContent = `${codes.length} PLU-Nummern geladen.`;
+      $("catalog-status").textContent = `${embedded.catalog.length} abgeglichene Referenzeinträge · ${learned.length} übernommene Artikel`;
+    }
+    function importLearning(records, label) {
+      if (!records.length) throw new Error("Keine eindeutig beschrifteten Artikelnamen mit PLU gefunden. In Learning eine Liste mit sichtbaren PLU-Angaben öffnen oder eine Artikelliste importieren.");
+      learned = mergeLearningRecords(learned, records);
+      codes = validateCodes([...codes, ...records.map((r) => r.plu)]);
+      persist(); updateCounts();
+      $("choices").replaceChildren();
+      refresh(true);
+      status(`${records.length} Artikel aus ${label} übernommen. Diese Zuordnungen haben Vorrang vor der öffentlichen Referenzliste.`);
+    }
+    function downloadJson(filename, data) {
+      const url = win.URL.createObjectURL(new win.Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" }));
+      const anchor = doc.createElement("a");
+      anchor.href = url; anchor.download = filename;
+      doc.documentElement.append(anchor); anchor.click(); anchor.remove();
+      win.setTimeout(() => win.URL.revokeObjectURL(url), 1000);
+    }
+    updateCounts();
+    $("collapse").addEventListener("click", () => {
+      const collapsed = $("body").classList.toggle("hidden");
+      $("collapse").textContent = collapsed ? "+" : "−";
+    });
+    $("pick-product").addEventListener("click", () => startPicker("product"));
+    $("pick-input").addEventListener("click", () => startPicker("input"));
+    $("pick-keypad").addEventListener("click", () => startPicker("keypad"));
+    $("pick-confirm").addEventListener("click", () => startPicker("confirm"));
+    $("pick-finish").addEventListener("click", () => startPicker("finish"));
+    $("cancel-pick").addEventListener("click", () => { if (picker) picker(); });
+    $("entry-mode").addEventListener("change", () => { updateMode(); persist(); refresh(true); });
+    $("fill").addEventListener("click", async () => {
+      if (running) { stopTest("Manuelle Eingabe angefordert. Bitte erneut klicken, sobald die Automatik beendet ist."); return; }
+      try {
+        const current = lookup(); render(current);
+        if (current.result.status === "match") await apply(current.result.plu, current.fingerprint);
+      } catch (error) { status(error.message); }
+    });
+    $("auto").addEventListener("click", () => {
+      if (auto) stopTest("Manuell angehalten.");
+      else if (!running) runTest();
+    });
+    $("manual-name").addEventListener("input", () => { articleReader.bindManual(); refresh(true); });
+    $("save-selectors").addEventListener("click", () => { persist(); refresh(true); });
+    $("file").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        const loaded = validateCodes(JSON.parse(await file.text()));
+        codes = loaded;
+        overrides = overrides.filter((r) => codes.includes(r.plu));
+        updateCounts();
+        persist(); refresh(true);
+      } catch (error) { status(`PLU-Datei konnte nicht geladen werden: ${error.message}`); }
+      event.target.value = "";
+    });
+    $("collect-learning").addEventListener("click", () => {
+      try {
+        if (entering || picker) throw new Error("Zuerst die laufende Eingabe oder Feldauswahl beenden.");
+        importLearning(learningApi.collectVisibleLearningRecords(doc, { path: win.location.pathname }), "der sichtbaren Lernansicht");
+      } catch (error) { status(error.message); }
+    });
+    $("learning-file").addEventListener("change", async (event) => {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      try {
+        if (entering || picker) throw new Error("Zuerst die laufende Eingabe oder Feldauswahl beenden.");
+        importLearning(learningApi.parseLearningRecords(JSON.parse(await file.text())), file.name);
+      } catch (error) { status(`Artikelliste konnte nicht übernommen werden: ${error.message}`); }
+      event.target.value = "";
+    });
+    $("export-learning").addEventListener("click", () => {
+      if (!learned.length) { status("Zuerst Artikel aus Learning oder einer Artikelliste übernehmen."); return; }
+      downloadJson("lidl_lernliste.json", learned);
+    });
+    $("export-codes").addEventListener("click", () => downloadJson("lidl_plu.json", codes));
+    $("save-mapping").addEventListener("click", () => {
+      try {
+        const current = product();
+        const code = $("custom-code").value.trim();
+        if (!current.text) throw new Error("Zuerst den aktuellen Artikelnamen festlegen.");
+        if (!/^\d+$/.test(code)) throw new Error("Die bekannte PLU muss ausschließlich Ziffern enthalten.");
+        codes = validateCodes([...codes, code]);
+        overrides = overrides.filter((r) => normalizeArticleName(r.name) !== normalizeArticleName(current.text));
+        overrides.push({ name: current.text, variant: null, plu: code, source_ids: ["local"] });
+        persist(); updateCounts(); refresh(true);
+      } catch (error) { status(error.message); }
+    });
+    $("clear-mapping").addEventListener("click", () => { overrides = []; persist(); refresh(true); });
+    let endDrag = null;
+    shadow.querySelector("header").addEventListener("pointerdown", (event) => {
+      if (event.button !== 0 || event.target.closest("button")) return;
+      if (endDrag) endDrag();
+      const rect = host.getBoundingClientRect();
+      const originX = event.clientX, originY = event.clientY;
+      function move(next) {
+        host.style.left = `${Math.max(0, Math.min(win.innerWidth - rect.width, rect.left + next.clientX - originX))}px`;
+        host.style.top = `${Math.max(0, Math.min(win.innerHeight - 44, rect.top + next.clientY - originY))}px`;
+        host.style.bottom = "auto";
+      }
+      function finish() {
+        doc.removeEventListener("pointermove", move, true);
+        doc.removeEventListener("pointerup", finish, true);
+        doc.removeEventListener("pointercancel", finish, true);
+        endDrag = null;
+      }
+      endDrag = finish;
+      doc.addEventListener("pointermove", move, true);
+      doc.addEventListener("pointerup", finish, true);
+      doc.addEventListener("pointercancel", finish, true);
+      event.preventDefault();
+    });
+    refresh(true);
+    const interval = win.setInterval(() => { if (!picker) refresh(); }, 700);
+    return {
+      version: VERSION,
+      show() { $("body").classList.remove("hidden"); $("collapse").textContent = "−"; },
+      destroy() { auto = false; runId += 1; if (picker) picker(); if (endDrag) endDrag(); win.clearInterval(interval); host.remove(); delete win.__localPluHelper; },
+    };
+  }
+
+  return { VERSION, CATALOG_REVISION, compareVersion, validateRelease, checkCatalogUpdate, DEFAULT_SELECTORS, configuredSelector, resolveKeypad, normalize, articleName, normalizeArticleName, validateCodes, matchCatalog, resolveCatalog, mergeLearningRecords, isCurrentCandidate, initializeCatalogState, createAutofill, readProduct, createArticleReader, readDisplay, fillField, createElementPicker, isErrorMessage, waitForAdvance, pressConfirmation, waitForConfirmButton, mount };
+});
