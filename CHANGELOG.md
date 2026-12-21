@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.7
+- UI-Änderungen von 1.6.6 zurückgenommen; Oberfläche und Bedienung entsprechen wieder 1.6.5.
+- Versionsnummer erhöht, damit bereits aktualisierte Clients die Rücknahme automatisch erhalten.
+
 ## 1.6.6
 - Neues kompaktes Bedienfenster mit deutlich sichtbarem Status, größeren Touch-Zielen und minimierbarer Leiste.
 - Zähler für Bestätigungsversuche und klar beschriftete Detailansicht; der Stoppknopf bleibt während eines Laufs verfügbar.

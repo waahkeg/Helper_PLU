@@ -5,13 +5,13 @@ Userscript für die eigene PLU-Übungsumgebung. Nur dort verwenden, wo die Autom
 ## Installation (Safari Userscripts)
 1. In Safari [easyPLU.user.js](https://raw.githubusercontent.com/waahkeg/Helper_PLU/main/easyPLU.user.js) öffnen.
 2. Die Userscripts-Erweiterung öffnen und das Skript installieren. Ältere Versionen vorher deaktivieren.
-3. Geeignete Website öffnen. Über „Updates prüfen“ lässt sich die Prüfung im geöffneten Bedienfenster jederzeit außerhalb eines laufenden Tests auslösen. Die PLU-Liste wird beim Laden geprüft und bei Bedarf aktualisiert. Der Test wird wie bisher über START gestartet.
+3. Geeignete Website öffnen. Über „Updates prüfen“ lässt sich die Prüfung auch im minimierten Fenster jederzeit außerhalb eines laufenden Tests auslösen. Die PLU-Liste wird beim Laden geprüft und bei Bedarf aktualisiert. Der Test wird wie bisher über START gestartet.
 
 ## Eingabetempo
 Bei jeder PLU wählt das Skript ein Grundtempo von 240 bis 400 ms pro Taste. Die einzelnen Abstände weichen davon um höchstens 40 ms ab. Das gilt für die Bildschirmtastatur und das editierbare Feld. Im automatischen Test wartet das Skript vor der Eingabe 0,9 bis 1,5 Sekunden und nach der letzten Tastenpause weitere 0,5 bis 0,8 Sekunden bis zur Bestätigung. Wartezeiten für die Anzeige und den Artikelwechsel kommen bei Bedarf hinzu.
 
 ## Update prüfen
-In der Kopfzeile steht die laufende Version. Nach dem Prüfen zeigt die Statuszeile zum Beispiel „Aktiv v1.6.6 · GitHub v1.6.6 · PLU-Liste 1“. Die Nummer der PLU-Liste bleibt bei reinen Skriptupdates gleich.
+In der Kopfzeile steht die laufende Version. Nach dem Prüfen zeigt die Statuszeile zum Beispiel „Aktiv v1.6.7 · GitHub v1.6.7 · PLU-Liste 1“. Die Nummer der PLU-Liste bleibt bei reinen Skriptupdates gleich.
 
 Ab der installierten Version 1.6.3 fragt das Skript GitHub Raw und die GitHub-API parallel ab. Bei abweichenden Antworten übernimmt es die jeweils höhere gültige Skript- und Listenversion. Ist nur eine Quelle erreichbar, zeigt es das an. Passt das Paket von Raw nicht zur gesuchten Version oder stimmt die Prüfsumme nicht, versucht das Skript die API.
 
