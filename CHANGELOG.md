@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.6
+- Neues kompaktes Bedienfenster mit deutlich sichtbarem Status, größeren Touch-Zielen und minimierbarer Leiste.
+- Zähler für Bestätigungsversuche und klar beschriftete Detailansicht; der Stoppknopf bleibt während eines Laufs verfügbar.
+
 ## 1.6.5
 - Jede PLU bekommt ein eigenes Grundtempo. Die Abstände zwischen den Ziffern und die Pausen vor Eingabe und Bestätigung variieren.
 - Auch im editierbaren Eingabefeld erscheinen die Ziffern einzeln.

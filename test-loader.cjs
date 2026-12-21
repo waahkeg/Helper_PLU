@@ -80,6 +80,9 @@ async function testPacing(mode, interrupt = false) {
     queueMicrotask(resolve);
   };
   await el("auto").fire("click");
+  assert(el("compact").disabled, "minimize disabled during test");
+  await el("compact").fire("click");
+  assert(!el("run-controls").classList.contains("hidden"), "stop control stays visible");
   for (let i=0; i<10 && el("auto").textContent !== "▶ START"; i++) {
     await new Promise(resolve => setImmediate(resolve));
   }
@@ -91,6 +94,7 @@ async function testPacing(mode, interrupt = false) {
     return;
   }
   assert.deepEqual(answers,["310","200"],el("status").textContent);
+  assert.equal(el("run-count").textContent,"2 Bestätigungsversuche");
   assert.deepEqual(inputs,["3","31","310","2","20","200"]);
   if (mode === "field") assert.deepEqual(changes,answers);
   assert.deepEqual(waits,[900,200,240,280,500, 1500,440,400,360,800]);
@@ -106,6 +110,21 @@ async function testPacing(mode, interrupt = false) {
   const {win,get}=boot();await waitReady(win);assert.equal(win.__localPluHelper.version,oldVersion);
   const status=()=>get().shadow.getElementById("github-status").textContent;
   assert(status().includes("Aktiv v"+oldVersion+" · GitHub v"+oldVersion));
+  const ui=id=>get().shadow.getElementById(id);
+  await ui("collapse").fire("click");
+  assert(!ui("body").classList.contains("hidden"));
+  assert.equal(ui("collapse").attributes["aria-expanded"],"true");
+  await ui("compact").fire("click");
+  assert(ui("run-controls").classList.contains("hidden"));
+  assert(ui("body").classList.contains("hidden"));
+  assert.equal(ui("compact").attributes["aria-expanded"],"false");
+  assert.equal(ui("dev-toggle").attributes["aria-expanded"],"false");
+  await ui("compact").fire("click");
+  assert(!ui("run-controls").classList.contains("hidden"));
+  assert.equal(ui("compact").attributes["aria-expanded"],"true");
+  assert.equal(ui("run-count").textContent,"0 Bestätigungsversuche");
+  console.log("PASS: details, minimize, reopen, accessible state, visible counter");
+
   const old=get();published={...release,scriptVersion:nextVersion};
   corrupt=true;
   await old.shadow.getElementById("update-check").fire("click");
