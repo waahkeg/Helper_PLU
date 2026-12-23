@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.6.9
+- PLU-Liste 3 erkennt „Quitten“ und „Quitte“ als PLU 74.
+
 ## 1.6.8
 - PLU-Liste 2 erkennt „Dinkelbursche“, „Brot Dinkelbursche“ und „Dinkel-Bursche“ als PLU 682. Die Kurzform „Brot Dinkelbur“ bleibt gültig.
 

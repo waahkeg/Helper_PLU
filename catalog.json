@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "catalogVersion": 2,
-  "scriptVersion": "1.6.8",
+  "catalogVersion": 3,
+  "scriptVersion": "1.6.9",
   "codes": [
     "10",
     "11",
@@ -58,6 +58,7 @@
     "71",
     "72",
     "73",
+    "74",
     "75",
     "80",
     "81",
@@ -2329,6 +2330,18 @@
         "user_confirmation"
       ],
       "aliases": [],
+      "autofill": true
+    },
+    {
+      "name": "Quitten",
+      "variant": null,
+      "plu": "74",
+      "source_ids": [
+        "user_confirmation"
+      ],
+      "aliases": [
+        "Quitte"
+      ],
       "autofill": true
     },
     {

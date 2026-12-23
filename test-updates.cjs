@@ -18,8 +18,9 @@ const base = JSON.parse(fs.readFileSync(__dirname+'/catalog.json', 'utf8'));
   }},100);
   assert.equal(wrappedRuntime.sha256,runtime.sha256);
   const validated = api.validateRelease(base);
-  assert.equal(validated.catalog.length,218);
+  assert.equal(validated.catalog.length,219);
   for(const [name,plu] of [
+    ['Quitten','74'],['Quitte','74'],['Quitten (lose)','74'],
     ['Dinkelbursche','682'],['Brot Dinkelbur','682'],['Brot Dinkelbursche','682'],
     ['Dinkel-Bursche (Aktion)','682'],
     ['Vollkornbrötchen (Listung)','717'],['Nusshappen (Aktion)','681'],
@@ -59,7 +60,7 @@ const base = JSON.parse(fs.readFileSync(__dirname+'/catalog.json', 'utf8'));
   assert.equal(header,fs.readFileSync(__dirname+'/easyPLU.user.js','utf8').split('// ==/UserScript==')[0]+'// ==/UserScript==\n');
   const payload = JSON.stringify(base);
   const wrapped = JSON.stringify({encoding:'base64',content:Buffer.from(payload).toString('base64')});
-  assert.equal(api.parseCatalogPayload(wrapped).catalog.length,218);
+  assert.equal(api.parseCatalogPayload(wrapped).catalog.length,219);
   const getResponse = data => ({ok:true,status:200,text:async()=>data});
   const split=await api.downloadCatalog({fetcher:async url=>getResponse(JSON.stringify(
     url.startsWith("https://api.github.com/") ? {...base,catalogVersion:nextCatalog+1} : remote
@@ -77,13 +78,13 @@ const base = JSON.parse(fs.readFileSync(__dirname+'/catalog.json', 'utf8'));
   ))},100,api.VERSION,crypto);
   assert.equal(repaired.source,runtime.source);
   const viaFetch=await api.downloadCatalog({gmRequest:async()=>{throw Error('GM blocked')},fetcher:async()=>getResponse(payload)},100);
-  assert.equal(viaFetch.catalog.length,218);
+  assert.equal(viaFetch.catalog.length,219);
   const viaGm=await api.downloadCatalog({gmRequest:async()=>({status:'200',response:payload}),fetcher:async()=>{throw Error('CSP')}},100);
-  assert.equal(viaGm.catalog.length,218);
+  assert.equal(viaGm.catalog.length,219);
   const viaCallback=await api.downloadCatalog({gmRequest:opts=>{queueMicrotask(()=>opts.onload({status:200,responseText:payload}));return {abort(){}};}},100);
-  assert.equal(viaCallback.catalog.length,218);
+  assert.equal(viaCallback.catalog.length,219);
   const viaApi=await api.downloadCatalog({fetcher:async url=>url.includes('raw.githubusercontent')?getResponse('not JSON'):getResponse(wrapped)},100);
-  assert.equal(viaApi.catalog.length,218);
+  assert.equal(viaApi.catalog.length,219);
   assert.equal(viaApi.sourceNote,"nur API");
   await assert.rejects(api.downloadCatalog({gmRequest:async()=>{throw Error('GM denied')},fetcher:async()=>{throw Error('CSP')}},100),/GM denied.*CSP|CSP.*GM denied/);
   const source=fs.readFileSync(__dirname+'/easyPLU.user.js','utf8');
