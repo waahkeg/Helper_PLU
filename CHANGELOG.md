@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.6.11
+- START öffnet „PLU Test“, wählt „All except GoldPLU“ und wartet auf die erste Eingabe. STOPP funktioniert auch während der Auswahl.
+
 ## 1.6.10
 - Aufklappbare PLU-Übersicht mit Artikelsuche und PLU-Suche im Entwicklermodus.
 

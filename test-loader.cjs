@@ -40,7 +40,7 @@ function boot(random){
   return {win,get:()=>host};
 }
 async function waitReady(win){for(let i=0;i<100;i++){if(win.__localPluHelper&&!win.__helperPluBooting)return;await new Promise(r=>setTimeout(r,10));}throw Error("Boot timeout");}
-async function testPacing(mode, interrupt = false) {
+async function testPacing(mode, interrupt = false, route = "active") {
   // Exercise both ends of the timing ranges without sleeping in real time.
   const draws = [0,0,0,0,.5,.999, .999,.999,.999,.999,.5,0];
   const {win,get} = boot(() => draws.shift());
@@ -70,11 +70,31 @@ async function testPacing(mode, interrupt = false) {
     [el("product-selector").value, product], [el("input-selector").value, field],
     [el("keypad-selector").value, pad], [el("confirm-selector").value, confirm]
   ]);
+  const clicks = [];
+  let page = route, ticks = 0;
+  const tile = (textContent, next) => visible({textContent,click(){
+    clicks.push(textContent);
+    page = next;
+    ticks = 0;
+  }});
   win.document.querySelectorAll = selector => {
+    if (selector.startsWith("button,a[href]")) {
+      if (page === "home") return [tile("Learning"),tile("One of Four"),tile("PLU Test","groups")];
+      if (page === "groups" && ticks >= 3) return [
+        tile("BAKE OFF (6)"),tile("ALL EXCEPT GOLDPLU (6)","launch"),tile("Start")
+      ];
+      if (page === "launch") return [tile("Start test","loading")];
+      if (page === "groupOnly") return [tile("All except Gold PLU (115)","loading")];
+      return [tile("PLU Test","groups")];
+    }
+    if (page !== "active") return [];
+
     if (selector === "#finished" && answers.length === 2) return [visible({})];
     return targets.has(selector) ? [targets.get(selector)] : [];
   };
   win.setTimeout = (resolve,ms) => {
+    ticks++;
+    if (page==="loading" && ticks>=4) page="active";
     if (ms !== 100) waits.push(ms); // Exclude the article stability polls.
     if (interrupt && inputs.length === 1) el("auto").fire("click");
     queueMicrotask(resolve);
@@ -84,6 +104,8 @@ async function testPacing(mode, interrupt = false) {
     await new Promise(resolve => setImmediate(resolve));
   }
   assert.equal(el("auto").textContent,"▶ START",el("status").textContent);
+  assert.deepEqual(clicks,route==="home" ? ["PLU Test","ALL EXCEPT GOLDPLU (6)","Start test"] :
+    route==="groupOnly" ? ["All except Gold PLU (115)"] : []);
   if (interrupt) {
     assert.deepEqual(inputs,["3"]);
     assert.deepEqual(answers,[]);
@@ -96,12 +118,82 @@ async function testPacing(mode, interrupt = false) {
   assert.deepEqual(waits,[900,200,240,280,500, 1500,440,400,360,800]);
 }
 
+async function testLaunchNavigation() {
+  const values = new Map(), clicks = [];
+  const sessionStorage = {getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+  function page(label) {
+    const win = {crypto:webcrypto,localStorage:storage,sessionStorage,innerWidth:390,innerHeight:844,
+      location:{pathname:"/"},setInterval:()=>1,clearInterval(){},setTimeout(){},getComputedStyle:()=>({})};
+    let host;
+    const tile = {textContent:label,getAttribute:()=>null,hasAttribute:()=>false,closest:()=>null,click:()=>clicks.push(label)};
+    const doc = {defaultView:win,createElement:()=>new FakeEl(),documentElement:{append(el){host=el}},
+      querySelectorAll:selector=>selector.startsWith("button,a[href]") ? [tile] : []};
+    require("./easyPLU.user.js").mount(doc,release);
+    return host.shadow.getElementById("auto");
+  }
+  await page("PLU Test").fire("click");
+  assert.deepEqual(clicks,["PLU Test"]);
+  page("ALL EXCEPT GOLDPLU (73)");
+  assert.deepEqual(clicks,["PLU Test","ALL EXCEPT GOLDPLU (73)"]);
+  const stop = page("Start test");
+  assert.deepEqual(clicks,["PLU Test","ALL EXCEPT GOLDPLU (73)","Start test"]);
+  await stop.fire("click");
+  assert.equal(values.size,0);
+  page("PLU Test");
+  assert.equal(clicks.length,3);
+}
+
+async function testLaunchGuards() {
+  const {win,get} = boot();
+  await waitReady(win);
+  const el = id => get().shadow.getElementById(id);
+  const control = (textContent,extra={}) => ({
+    textContent, getAttribute:()=>null, hasAttribute:()=>false, closest:()=>null,
+    click(){ throw Error("Falscher Klick: "+textContent); }, ...extra
+  });
+  let controls = [], polls = 0, stop = false, clicks = 0;
+  const session = new Map();
+  win.sessionStorage = {getItem:k=>session.get(k),setItem:(k,v)=>session.set(k,v),removeItem:k=>session.delete(k)};
+  win.document.querySelectorAll = s => s.startsWith("button,a[href]") ? controls : [];
+  win.setTimeout = cb => {
+    polls++;
+    if (stop) el("auto").fire("click");
+    queueMicrotask(cb);
+  };
+  async function check(message) {
+    polls=0;
+    await el("auto").fire("click");
+    await new Promise(resolve=>setImmediate(resolve));
+    assert.match(el("status").textContent,message);
+    assert.equal(el("auto").textContent,"▶ START");
+    assert.equal(session.size,0);
+  }
+  controls = [control("PLU learning mode"),control("ALL EXCEPT GOLDPLU (6)")];
+  await check(/Test starten/);
+  controls = [control("PLU Test"),control("PLU Test")];
+  await check(/Mehrere passende/);
+  controls = [control("PLU Test",{disabled:true}),control("PLU Test",{hidden:true}),control("Login")];
+  await check(/Kein eindeutiger Teststart/);
+  controls = [control("PLU Test",{click(){clicks++;}})];
+  await check(/All except GoldPLU nicht gefunden/);
+  assert.equal(clicks,1);
+  stop=true;
+  await check(/Manuell angehalten/);
+  assert.equal(polls,1);
+  assert.equal(clicks,2);
+}
+
 (async()=>{
+  await testLaunchNavigation();
+  await testLaunchGuards();
+  console.log("PASS: launch ambiguity, disabled and hidden buttons, timeout, stop and no duplicate clicks");
   for (const mode of ["keypad","field"]) {
     await testPacing(mode);
     await testPacing(mode,true);
+    await testPacing(mode,false,"home");
+    await testPacing(mode,false,"groupOnly");
   }
-  console.log("PASS: per-entry pace, individual digits, confirmation and stop in both modes");
+  console.log("PASS: PLU Test -> All except GoldPLU, active test, per-entry pace, individual digits, confirmation and stop in both modes");
   data.clear(); cache.clear();
   const {win,get}=boot();await waitReady(win);assert.equal(win.__localPluHelper.version,oldVersion);
   const status=()=>get().shadow.getElementById("github-status").textContent;
