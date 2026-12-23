@@ -73,6 +73,7 @@ async function testPacing(mode, interrupt = false, route = "active", group = "AL
   const clicks = [];
   win.document.documentElement.lang = lang;
   const german = group.startsWith("Alle") || group.startsWith("ALLE");
+  const scope = german ? (lang === "de" ? "ALLE VORHANDENEN (6)" : "Alle vorhandenen") : "All available";
   const start = german ? "Test starten" : "Start test";
   const test = german ? "PLU-Test" : "PLU Test";
   let page = route, ticks = 0;
@@ -85,11 +86,15 @@ async function testPacing(mode, interrupt = false, route = "active", group = "AL
     if (selector.startsWith("button,a[href]")) {
       if (page === "home") return [tile("Learning"),tile("One of Four"),tile(test,"groups")];
       if (page === "groups" && ticks >= 3) return [
-        tile("BAKE OFF (6)"),tile("Nur Gold PLU (6)"),tile(group,"launch"),tile("Start")
+        tile("BAKE OFF (6)"),tile("Nur Gold PLU (6)"),tile(group,"scope"),tile("Start"),tile(scope)
       ];
-      if (page === "launch") {
+      if (page === "scope") {
         assert(el("status").textContent.startsWith((german ? "Alle außer Gold PLU" : "All except GoldPLU")+" gewählt"));
-        return [tile(start,"loading")];
+        const other = [tile("Alles"),tile("All"),tile("Alle vorhandenen löschen"),tile(start)];
+        return ticks < 4 ? other : [...other, tile(scope,"launch")];
+      }
+      if (page === "launch") {
+        return [tile(scope),tile(start,"loading")];
       }
       if (page === "groupOnly") return [tile("All except Gold PLU (115)","loading")];
       return [tile("PLU Test","groups")];
@@ -111,7 +116,7 @@ async function testPacing(mode, interrupt = false, route = "active", group = "AL
     await new Promise(resolve => setImmediate(resolve));
   }
   assert.equal(el("auto").textContent,"▶ START",el("status").textContent);
-  assert.deepEqual(clicks,route==="home" ? [test,group,start] :
+  assert.deepEqual(clicks,route==="home" ? [test,group,scope,start] :
     route==="groupOnly" ? ["All except Gold PLU (115)"] : []);
   if (interrupt) {
     assert.deepEqual(inputs,["3"]);
@@ -142,12 +147,14 @@ async function testLaunchNavigation() {
   assert.deepEqual(clicks,["PLU Test"]);
   page("ALL EXCEPT GOLDPLU (73)");
   assert.deepEqual(clicks,["PLU Test","ALL EXCEPT GOLDPLU (73)"]);
+  page("All available (73)");
+  assert.deepEqual(clicks,["PLU Test","ALL EXCEPT GOLDPLU (73)","All available (73)"]);
   const stop = page("Start test");
-  assert.deepEqual(clicks,["PLU Test","ALL EXCEPT GOLDPLU (73)","Start test"]);
+  assert.deepEqual(clicks,["PLU Test","ALL EXCEPT GOLDPLU (73)","All available (73)","Start test"]);
   await stop.fire("click");
   assert.equal(values.size,0);
   page("PLU Test");
-  assert.equal(clicks.length,3);
+  assert.equal(clicks.length,4);
 }
 
 async function testLaunchGuards() {
@@ -191,6 +198,12 @@ async function testLaunchGuards() {
   win.document.documentElement.lang = "de-DE";
   await check(/Alle außer Gold PLU nicht gefunden/);
   assert.equal(clicks,2);
+  const group = next => control("Alle außer Gold PLU",{click(){controls=next;}});
+  controls = [group([control("Alles"), control("Test starten"), control("Alle vorhandenen",{disabled:true})])];
+  await check(/Alle vorhandenen.*nicht gefunden/);
+  controls = [group([control("Alle vorhandenen"),control("Alle vorhandenen (3)")])];
+  await check(/Mehrere passende/);
+  controls = [control("PLU Test",{click(){clicks++;}})];
   stop=true;
   await check(/Manuell angehalten/);
   assert.equal(polls,1);
@@ -211,7 +224,7 @@ async function testLaunchGuards() {
     await testPacing(mode,false,"home","Alle außer Gold-PLU (115)","en");
     await testPacing(mode,false,"groupOnly");
   }
-  console.log("PASS: PLU Test -> Alle außer Gold PLU / All except GoldPLU, active test, per-entry pace, individual digits, confirmation and stop in both modes");
+  console.log("PASS: PLU Test -> group -> Alle vorhandenen / All available -> start, active test, per-entry pace, individual digits, confirmation and stop in both modes");
   data.clear(); cache.clear();
   const {win,get}=boot();await waitReady(win);assert.equal(win.__localPluHelper.version,oldVersion);
   const status=()=>get().shadow.getElementById("github-status").textContent;

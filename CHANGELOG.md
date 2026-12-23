@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.6.13
+- Nach der Gruppenauswahl wartet der Helper auf „Alle vorhandenen“ bzw. „All available“, bevor er einen weiteren Startknopf betätigt.
+
 ## 1.6.12
 - START erkennt „Alle außer Gold PLU“ und „All except GoldPLU“ mit und ohne Artikelzahl. Der Status zeigt den gewählten Gruppennamen in der Sprache der Kachel.
 
