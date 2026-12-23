@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.6.10
+- Aufklappbare PLU-Übersicht mit Artikelsuche und PLU-Suche im Entwicklermodus.
+
 ## 1.6.9
 - PLU-Liste 3 erkennt „Quitten“ und „Quitte“ als PLU 74.
 

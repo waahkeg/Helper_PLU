@@ -11,13 +11,15 @@ Userscript für die eigene PLU-Übungsumgebung. Nur dort verwenden, wo die Autom
 Bei jeder PLU wählt das Skript ein Grundtempo von 240 bis 400 ms pro Taste. Die einzelnen Abstände weichen davon um höchstens 40 ms ab. Das gilt für die Bildschirmtastatur und das editierbare Feld. Im automatischen Test wartet das Skript vor der Eingabe 0,9 bis 1,5 Sekunden und nach der letzten Tastenpause weitere 0,5 bis 0,8 Sekunden bis zur Bestätigung. Wartezeiten für die Anzeige und den Artikelwechsel kommen bei Bedarf hinzu.
 
 ## Update prüfen
-In der Kopfzeile steht die laufende Version. Nach dem Prüfen zeigt die Statuszeile zum Beispiel „Aktiv v1.6.9 · GitHub v1.6.9 · PLU-Liste 3“. Die Nummer der PLU-Liste bleibt bei reinen Skriptupdates gleich.
+In der Kopfzeile steht die laufende Version. Nach dem Prüfen zeigt die Statuszeile zum Beispiel „Aktiv v1.6.10 · GitHub v1.6.10 · PLU-Liste 3“. Die Nummer der PLU-Liste bleibt bei reinen Skriptupdates gleich.
 
 Ab der installierten Version 1.6.3 fragt das Skript GitHub Raw und die GitHub-API parallel ab. Bei abweichenden Antworten übernimmt es die jeweils höhere gültige Skript- und Listenversion. Ist nur eine Quelle erreichbar, zeigt es das an. Passt das Paket von Raw nicht zur gesuchten Version oder stimmt die Prüfsumme nicht, versucht das Skript die API.
 
 Bei einer Installation von 1.6.1 oder 1.6.2 zuerst „Updates prüfen“ antippen. Der ältere Loader kann eine zwischengespeicherte Antwort akzeptieren. Bleibt die alte Version aktiv oder blockiert Safari die Ausführung, das aktuelle Skript einmal über die Erweiterung installieren und die Seite neu laden. Das Update im Panel ersetzt nur die laufende Version und ihren Cache. Die installierte Datei in Userscripts bleibt dabei unverändert.
 
 ## Entwicklermodus
+Nach dem Entsperren lässt sich die PLU-Übersicht aufklappen. Die Suche findet Artikelnamen, Kurzformen und PLU-Nummern. Die Liste zeigt Katalog, Learning und eigene Zuordnungen mit ihrer jeweiligen Quelle. Beim Sperren wird die Suche geleert.
+
 Die erweiterten Einstellungen sind nur nach Eingabe der vereinbarten vierstelligen PIN sichtbar. Die Sperre gilt für die aktuelle Seite und wird beim Minimieren, Teststart oder Neuladen zurückgesetzt. Sie dient ausschließlich dem Schutz vor versehentlicher Bedienung (kein serverseitiger Zugriffsschutz, öffentlicher Quellcode).
 
 ## Updates
