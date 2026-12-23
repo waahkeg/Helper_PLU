@@ -12,11 +12,14 @@ Der Helper öffnet **PLU Test** und wählt **Alle außer Gold PLU** oder **All e
 
 Bei mehrdeutiger Auswahl oder nach 15 Sekunden ohne startbereite Testansicht hält der Helper an. STOPP bricht auch die Startphase ab. Wird die Kachel auf der Startseite nicht erkannt, unter Entwickler „PLU Test wählen“ antippen und die Kachel einmal markieren. „Automatisch erkennen“ löscht diese Auswahl.
 
+## Wiederholung
+Auf der Ergebnisseite wird das angezeigte **PLU-Wissen** (PLU knowledge) geprüft. Bei weniger als 100 % wählt der Helper „Noch eine Runde“ bzw. „One more round“ und wartet auf die nächste Testansicht. Bei 100 % endet der Lauf. Ist die Prozentanzeige oder die Wiederholung nicht eindeutig erkennbar, hält der Helper an. STOPP bleibt verfügbar. Die Statistikzeile „Falsch“ bzw. „Wrong“ wird auf der Ergebnisseite nicht als Eingabefehler gewertet.
+
 ## Eingabetempo
 Bei jeder PLU wählt das Skript ein Grundtempo von 240 bis 400 ms pro Taste. Die einzelnen Abstände weichen davon um höchstens 40 ms ab. Das gilt für die Bildschirmtastatur und das editierbare Feld. Im automatischen Test wartet das Skript vor der Eingabe 0,9 bis 1,5 Sekunden und nach der letzten Tastenpause weitere 0,5 bis 0,8 Sekunden bis zur Bestätigung. Wartezeiten für die Anzeige und den Artikelwechsel kommen bei Bedarf hinzu.
 
 ## Update prüfen
-In der Kopfzeile steht die laufende Version. Nach dem Prüfen zeigt die Statuszeile zum Beispiel „Aktiv v1.6.13 · GitHub v1.6.13 · PLU-Liste 3“. Die Nummer der PLU-Liste bleibt bei reinen Skriptupdates gleich.
+In der Kopfzeile steht die laufende Version. Nach dem Prüfen zeigt die Statuszeile zum Beispiel „Aktiv v1.6.14 · GitHub v1.6.14 · PLU-Liste 3“. Die Nummer der PLU-Liste bleibt bei reinen Skriptupdates gleich.
 
 Ab der installierten Version 1.6.3 fragt das Skript GitHub Raw und die GitHub-API parallel ab. Bei abweichenden Antworten übernimmt es die jeweils höhere gültige Skript- und Listenversion. Ist nur eine Quelle erreichbar, zeigt es das an. Passt das Paket von Raw nicht zur gesuchten Version oder stimmt die Prüfsumme nicht, versucht das Skript die API.
 

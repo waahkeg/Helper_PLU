@@ -130,6 +130,97 @@ async function testPacing(mode, interrupt = false, route = "active", group = "AL
   assert.deepEqual(waits,[900,200,240,280,500, 1500,440,400,360,800]);
 }
 
+async function testRepeat({lang="de",scores=[97,99,100],wrong=false,missing=false,duplicate=false,disabled=false,stall=false,cancel=false,fromResult=false}={}) {
+  data.clear();cache.clear();offline=true;
+  const {win,get}=boot(()=>.5);
+  await waitReady(win);
+  const el=id=>get().shadow.getElementById(id);
+  const visible=props=>({getAttribute:()=>null,hasAttribute:()=>false,closest:()=>null,...props});
+  const make=(textContent,extra={})=>visible({textContent,...extra});
+  const de=lang==="de";
+  const values=new Map();
+  win.sessionStorage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+  win.document.documentElement.lang=lang;
+  const product=make("Gurken");
+  const field=visible({textContent:"",isContentEditable:true});
+  const pad=visible({});
+  pad.querySelectorAll=()=>[..."0123456789"].map(digit=>make(digit,{tagName:"BUTTON",parentElement:pad,click(){field.textContent+=digit;}}));
+  let round=0,attempts=0,page=fromResult?"result":"active",ticks=0,retries=0,observer;
+  win.MutationObserver=class{constructor(fn){observer=fn}observe(){}disconnect(){observer=null}};
+  const confirm=visible({click(){
+    assert.equal(field.textContent,attempts%2===0?"310":"200");
+    attempts++;field.textContent="";
+    product.textContent=attempts%2===0?"Gurken":"Blumenkohl";
+    if(wrong){page="wrong";observer?.();return;}
+    if(attempts%2===0){page="result";ticks=0;observer?.();}
+  }});
+  const targets=new Map([[el("product-selector").value,product],[el("input-selector").value,field],
+    [el("keypad-selector").value,pad],[el("confirm-selector").value,confirm]]);
+  el("entry-mode").value="keypad";
+  function retry(){retries++;assert(retries<=scores.length);if(!stall){page="leaving";ticks=0;}}
+  const label=de?"PLU-Wissen":"PLU knowledge";
+  win.document.querySelectorAll=selector=>{
+    if(selector.startsWith("button,a[href]")){
+      if(page==="result"||page==="leaving"){
+        const again=make(de?"Noch eine Runde":"One more round",{click:retry,disabled});
+        const nodes=[make(de?"zum Dashboard":"Back to dashboard",{click(){throw Error("Dashboard clicked")}}),make(de?"Gesamtstatistik":"Overall statistics"),again,make("100 %"),make(label)];
+        if(!missing&&ticks>=3) nodes.push(make(label+" "+scores[round]+" %"));
+        if(duplicate)nodes.push(make(again.textContent,{click:retry}));
+        return nodes;
+      }
+      return [];
+    }
+    if(selector.startsWith('[role="alert"]')){
+      if(page==="wrong"||page==="result"||page==="leaving")return [make(de?"Falsch":"Wrong")];
+      return [];
+    }
+    return page==="active"||page==="wrong" ? (targets.has(selector)?[targets.get(selector)]:[]):[];
+  };
+  win.setTimeout=(resolve,ms)=>{
+    ticks++;
+    if(cancel&&page==="result"&&ticks===4)el("auto").fire("click");
+    if(page==="leaving"&&ticks>=5){round++;page="active";ticks=0;}
+    queueMicrotask(resolve);
+  };
+  await el("auto").fire("click");
+  for(let i=0;i<20&&el("auto").textContent!=="▶ START";i++)await new Promise(r=>setImmediate(r));
+  const status=el("status").textContent;
+  assert.equal(el("auto").textContent,"▶ START",status);
+  if(wrong){assert.match(status,/Fehleranzeige erkannt/);assert.equal(attempts,1);assert.equal(retries,0);}
+  else if(cancel){assert.match(status,/Manuell angehalten/);assert.equal(retries,0);}
+  else if(missing||duplicate||(disabled&&scores[0]!==100)){assert.match(status,/nicht eindeutig erkennbar/);assert.equal(retries,0);}
+  else if(stall){assert.match(status,/nicht bereit/);assert.equal(retries,1);}
+  else{assert.match(status,/100 % PLU-Wissen erreicht/);assert.equal(retries,scores.length-1);assert.equal(attempts,2*(scores.length-(fromResult?1:0)));}
+  assert.equal(values.size,0);
+}
+
+async function testRepeatNavigation() {
+  const values=new Map(),clicks=[];
+  const sessionStorage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+  function page(entries,fast=false) {
+    const win={crypto:webcrypto,localStorage:storage,sessionStorage,innerWidth:390,innerHeight:844,
+      location:{pathname:"/test"},setInterval:()=>1,clearInterval(){},setTimeout:fast?cb=>{if(!clicks.length)queueMicrotask(cb)}:()=>{},getComputedStyle:()=>({})};
+    let host;
+    const nodes=entries.map(label=>({textContent:label,getAttribute:()=>null,hasAttribute:()=>false,closest:()=>null,click(){clicks.push(label);}}));
+    const doc={defaultView:win,createElement:()=>new FakeEl(),documentElement:{append(el){host=el}},
+      querySelectorAll:selector=>selector.startsWith("button,a[href]")?nodes:[]};
+    require("./easyPLU.user.js").mount(doc,release);
+    return host.shadow.getElementById("auto");
+  }
+  await page(["zum Dashboard","Noch eine Runde","Gesamtstatistik","PLU-Wissen 97 %"],true).fire("click");
+  for(let i=0;i<20&&!clicks.length;i++)await new Promise(r=>queueMicrotask(r));
+  assert.deepEqual(clicks,["Noch eine Runde"]);
+  assert.equal(JSON.parse([...values.values()][0]).step,"repeat");
+  page(["PLU-Test","Alle außer Gold PLU (5)"]);
+  assert.deepEqual(clicks,["Noch eine Runde","Alle außer Gold PLU (5)"]);
+  page(["Alle vorhandenen"]);
+  assert.deepEqual(clicks,["Noch eine Runde","Alle außer Gold PLU (5)","Alle vorhandenen"]);
+  const stop=page(["Test starten"]);
+  assert.deepEqual(clicks,["Noch eine Runde","Alle außer Gold PLU (5)","Alle vorhandenen","Test starten"]);
+  await stop.fire("click");
+  assert.equal(values.size,0);
+}
+
 async function testLaunchNavigation() {
   const values = new Map(), clicks = [];
   const sessionStorage = {getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
@@ -211,6 +302,20 @@ async function testLaunchGuards() {
 }
 
 (async()=>{
+  await testRepeat();
+  await testRepeat({lang:"en"});
+  await testRepeat({scores:[100]});
+  await testRepeat({scores:[100],disabled:true});
+  await testRepeat({fromResult:true,scores:[97,100]});
+  await testRepeat({wrong:true});
+  await testRepeat({missing:true});
+  await testRepeat({duplicate:true});
+  await testRepeat({disabled:true});
+  await testRepeat({stall:true});
+  await testRepeat({cancel:true});
+  console.log("PASS: results page, 97 → 99 → 100, German/English, actual error, manual stop, missing score, disabled/duplicate retry, stuck page");
+  offline=false;
+  await testRepeatNavigation();
   await testLaunchNavigation();
   await testLaunchGuards();
   console.log("PASS: launch ambiguity, disabled and hidden buttons, timeout, stop and no duplicate clicks");

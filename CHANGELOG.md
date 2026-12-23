@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.14
+- Automatische Wiederholung unter 100 % PLU-Wissen, Abschluss bei 100 %.
+- Die Ergebnisseite wird erkannt, bevor ihre Statistik als Fehlermeldung fehlinterpretiert wird.
+
 ## 1.6.13
 - Nach der Gruppenauswahl wartet der Helper auf „Alle vorhandenen“ bzw. „All available“, bevor er einen weiteren Startknopf betätigt.
 
