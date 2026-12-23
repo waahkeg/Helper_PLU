@@ -40,7 +40,7 @@ function boot(random){
   return {win,get:()=>host};
 }
 async function waitReady(win){for(let i=0;i<100;i++){if(win.__localPluHelper&&!win.__helperPluBooting)return;await new Promise(r=>setTimeout(r,10));}throw Error("Boot timeout");}
-async function testPacing(mode, interrupt = false, route = "active") {
+async function testPacing(mode, interrupt = false, route = "active", group = "ALL EXCEPT GOLDPLU (6)", lang = "en") {
   // Exercise both ends of the timing ranges without sleeping in real time.
   const draws = [0,0,0,0,.5,.999, .999,.999,.999,.999,.5,0];
   const {win,get} = boot(() => draws.shift());
@@ -71,6 +71,10 @@ async function testPacing(mode, interrupt = false, route = "active") {
     [el("keypad-selector").value, pad], [el("confirm-selector").value, confirm]
   ]);
   const clicks = [];
+  win.document.documentElement.lang = lang;
+  const german = group.startsWith("Alle") || group.startsWith("ALLE");
+  const start = german ? "Test starten" : "Start test";
+  const test = german ? "PLU-Test" : "PLU Test";
   let page = route, ticks = 0;
   const tile = (textContent, next) => visible({textContent,click(){
     clicks.push(textContent);
@@ -79,11 +83,14 @@ async function testPacing(mode, interrupt = false, route = "active") {
   }});
   win.document.querySelectorAll = selector => {
     if (selector.startsWith("button,a[href]")) {
-      if (page === "home") return [tile("Learning"),tile("One of Four"),tile("PLU Test","groups")];
+      if (page === "home") return [tile("Learning"),tile("One of Four"),tile(test,"groups")];
       if (page === "groups" && ticks >= 3) return [
-        tile("BAKE OFF (6)"),tile("ALL EXCEPT GOLDPLU (6)","launch"),tile("Start")
+        tile("BAKE OFF (6)"),tile("Nur Gold PLU (6)"),tile(group,"launch"),tile("Start")
       ];
-      if (page === "launch") return [tile("Start test","loading")];
+      if (page === "launch") {
+        assert(el("status").textContent.startsWith((german ? "Alle außer Gold PLU" : "All except GoldPLU")+" gewählt"));
+        return [tile(start,"loading")];
+      }
       if (page === "groupOnly") return [tile("All except Gold PLU (115)","loading")];
       return [tile("PLU Test","groups")];
     }
@@ -104,7 +111,7 @@ async function testPacing(mode, interrupt = false, route = "active") {
     await new Promise(resolve => setImmediate(resolve));
   }
   assert.equal(el("auto").textContent,"▶ START",el("status").textContent);
-  assert.deepEqual(clicks,route==="home" ? ["PLU Test","ALL EXCEPT GOLDPLU (6)","Start test"] :
+  assert.deepEqual(clicks,route==="home" ? [test,group,start] :
     route==="groupOnly" ? ["All except Gold PLU (115)"] : []);
   if (interrupt) {
     assert.deepEqual(inputs,["3"]);
@@ -170,6 +177,10 @@ async function testLaunchGuards() {
   }
   controls = [control("PLU learning mode"),control("ALL EXCEPT GOLDPLU (6)")];
   await check(/Test starten/);
+  controls = [control("PLU-Lernmodus"),control("Alle außer Gold PLU (6)")];
+  await check(/Test starten/);
+  controls = [control("Alle außer Gold PLU"),control("All except GoldPLU")];
+  await check(/Mehrere passende/);
   controls = [control("PLU Test"),control("PLU Test")];
   await check(/Mehrere passende/);
   controls = [control("PLU Test",{disabled:true}),control("PLU Test",{hidden:true}),control("Login")];
@@ -177,10 +188,13 @@ async function testLaunchGuards() {
   controls = [control("PLU Test",{click(){clicks++;}})];
   await check(/All except GoldPLU nicht gefunden/);
   assert.equal(clicks,1);
+  win.document.documentElement.lang = "de-DE";
+  await check(/Alle außer Gold PLU nicht gefunden/);
+  assert.equal(clicks,2);
   stop=true;
   await check(/Manuell angehalten/);
   assert.equal(polls,1);
-  assert.equal(clicks,2);
+  assert.equal(clicks,3);
 }
 
 (async()=>{
@@ -191,9 +205,13 @@ async function testLaunchGuards() {
     await testPacing(mode);
     await testPacing(mode,true);
     await testPacing(mode,false,"home");
+    await testPacing(mode,false,"home","All except GoldPLU","de");
+    await testPacing(mode,false,"home","Alle außer Gold PLU","de-DE");
+    await testPacing(mode,false,"home","ALLE AUSSER GOLDPLU (6)","de");
+    await testPacing(mode,false,"home","Alle außer Gold-PLU (115)","en");
     await testPacing(mode,false,"groupOnly");
   }
-  console.log("PASS: PLU Test -> All except GoldPLU, active test, per-entry pace, individual digits, confirmation and stop in both modes");
+  console.log("PASS: PLU Test -> Alle außer Gold PLU / All except GoldPLU, active test, per-entry pace, individual digits, confirmation and stop in both modes");
   data.clear(); cache.clear();
   const {win,get}=boot();await waitReady(win);assert.equal(win.__localPluHelper.version,oldVersion);
   const status=()=>get().shadow.getElementById("github-status").textContent;

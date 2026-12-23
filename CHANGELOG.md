@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.6.12
+- START erkennt „Alle außer Gold PLU“ und „All except GoldPLU“ mit und ohne Artikelzahl. Der Status zeigt den gewählten Gruppennamen in der Sprache der Kachel.
+
 ## 1.6.11
 - START öffnet „PLU Test“, wählt „All except GoldPLU“ und wartet auf die erste Eingabe. STOPP funktioniert auch während der Auswahl.
 
