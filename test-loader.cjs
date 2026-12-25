@@ -136,7 +136,7 @@ async function testPacing(mode, interrupt = false, route = "active", group = "AL
   assert.deepEqual(waits,[900,200,240,280,500, 1500,440,400,360,800]);
 }
 
-async function testRepeat({lang="de",scores=[97,99,100],wrong=false,missing=false,duplicate=false,disabled=false,stall=false,cancel=false,fromResult=false}={}) {
+async function testRepeat({lang="de",scores=[97,99,100],wrong=false,missing=false,duplicate=false,disabled=false,stall=false,cancel=false,fromResult=false,screenshot=false}={}) {
   data.clear();cache.clear();offline=true;
   const {win,get}=boot(()=>.5);
   await waitReady(win);
@@ -158,7 +158,7 @@ async function testRepeat({lang="de",scores=[97,99,100],wrong=false,missing=fals
     attempts++;field.textContent="";
     product.textContent=attempts%2===0?"Gurken":"Blumenkohl";
     if(wrong){page="wrong";observer?.();return;}
-    if(attempts%2===0){page="result";ticks=0;observer?.();}
+    if(attempts%(screenshot?6:2)===0){page="result";ticks=0;observer?.();}
   }});
   const targets=new Map([[el("product-selector").value,product],[el("input-selector").value,field],
     [el("keypad-selector").value,pad],[el("confirm-selector").value,confirm]]);
@@ -168,8 +168,9 @@ async function testRepeat({lang="de",scores=[97,99,100],wrong=false,missing=fals
   win.document.querySelectorAll=selector=>{
     if(selector.startsWith("button,a[href]")){
       if(page==="result"||page==="leaving"){
-        const again=make(de?"Noch eine Runde":"One more round",{click:retry,disabled});
-        const nodes=[make(de?"zum Dashboard":"Back to dashboard",{click(){throw Error("Dashboard clicked")}}),make(de?"Gesamtstatistik":"Overall statistics"),again,make("100 %"),make(label)];
+        if(screenshot && ticks<2) return []; // Counters appear before navigation.
+        const again=make(screenshot?"Next Round":de?"Noch eine Runde":"One more round",{click:retry,disabled});
+        const nodes=[make(screenshot?"Dashboard":de?"zum Dashboard":"Back to dashboard",{click(){throw Error("Dashboard clicked")}}),make(screenshot?"Overall Stats":de?"Gesamtstatistik":"Overall statistics"),again,make("100 %"),make(label)];
         if(!missing&&ticks>=3) nodes.push(make(label+" "+scores[round]+" %"));
         if(duplicate)nodes.push(make(again.textContent,{click:retry}));
         return nodes;
@@ -177,6 +178,7 @@ async function testRepeat({lang="de",scores=[97,99,100],wrong=false,missing=fals
       return [];
     }
     if(selector.startsWith('[role="alert"]')){
+      if (screenshot && (page==="result" || page==="leaving")) return [make("Wrong",{parentElement:make("Wrong0",{innerText:"Wrong 0"})})];
       if(page==="wrong"||page==="result"||page==="leaving")return [make(de?"Falsch":"Wrong")];
       return [];
     }
@@ -194,7 +196,7 @@ async function testRepeat({lang="de",scores=[97,99,100],wrong=false,missing=fals
   const dialog=el("result-dialog");
   if (cancel || wrong || stall) assert.equal(dialog.attributes.open,undefined);
   else {
-    assert.equal(dialog.attributes.open,"");
+    assert.equal(dialog.attributes.open,"",status);
     const expected = missing ? "Der Gesamtstand war auf der Ergebnisseite nicht eindeutig lesbar."
       : "Du hast insgesamt " + ((duplicate || disabled) ? scores[0] : scores.at(-1)).toLocaleString("de-DE") + " % PLU-Wissen erreicht.";
     assert.equal(el("result-message").textContent,expected);
@@ -206,7 +208,7 @@ async function testRepeat({lang="de",scores=[97,99,100],wrong=false,missing=fals
   else if(cancel){assert.match(status,/Manuell angehalten/);assert.equal(retries,0);}
   else if(missing||duplicate||(disabled&&scores[0]!==100)){assert.match(status,/nicht eindeutig erkennbar/);assert.equal(retries,0);}
   else if(stall){assert.match(status,/nicht bereit/);assert.equal(retries,1);}
-  else{assert.match(status,/100 % PLU-Wissen erreicht/);assert.equal(retries,scores.length-1);assert.equal(attempts,2*(scores.length-(fromResult?1:0)));}
+  else{assert.match(status,/100 % PLU-Wissen erreicht/);assert.equal(retries,scores.length-1);assert.equal(attempts,(screenshot?6:2)*(scores.length-(fromResult?1:0)));}
   assert.equal(values.size,0);
 }
 
@@ -317,6 +319,29 @@ async function testLaunchGuards() {
   assert.equal(clicks,3);
 }
 
+async function testOpenResultsPage() {
+  let host, tick, labels = ["Dashboard","Next Round","Overall Stats","Store Ranking #1","Correct 6","Wrong 0"];
+  const win = {location:{pathname:"/test"},localStorage:storage,clearInterval(){},setInterval(fn){tick=fn;},getComputedStyle:()=>({})};
+  const doc = {defaultView:win, createElement:()=>new FakeEl(),documentElement:{append(el){host=el;}},
+    querySelectorAll: selector => selector.startsWith("button,a[href]") ? labels.map(textContent=>({
+      textContent, getAttribute:()=>null, hasAttribute:()=>false, closest:()=>null,
+      click(){assert.fail("Idle results must not launch another round");}
+    })) : []};
+  const handle = require("./easyPLU.user.js").mount(doc,release);
+  const el=id=>host.shadow.getElementById(id);
+  labels.push("PLU Knowledge100 %");
+  tick();tick();
+  assert.equal(el("result-dialog").attributes.open,"");
+  assert.equal(el("result-message").textContent,"Du hast insgesamt 100 % PLU-Wissen erreicht.");
+  await el("result-close").fire("click");
+  tick();tick();
+  assert.equal(el("result-dialog").attributes.open,undefined);
+  labels=["Dashboard"];tick();
+  labels=["Overall Stats","Dashboard","Next Round","97,5 % PLU Knowledge"];tick();tick();
+  assert.match(el("result-message").textContent,/97,5 %/);
+  handle.destroy();
+}
+
 function testManualStartOnly() {
   const localStorage = {getItem: key => key.endsWith(".nextWeeklyCheck") ? "1" : null, setItem(){}};
   let tick, clicks = 0;
@@ -339,8 +364,10 @@ function testManualStartOnly() {
 
 (async()=>{
   testManualStartOnly();
+  await testOpenResultsPage();
   await testRepeat();
   await testRepeat({lang:"en"});
+  await testRepeat({lang:"en",screenshot:true,scores:[97.5,100]});
   await testRepeat({scores:[100]});
   await testRepeat({scores:[100],disabled:true});
   await testRepeat({fromResult:true,scores:[97,100]});

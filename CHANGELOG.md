@@ -1,5 +1,10 @@
 # Änderungen
 
+## 1.6.18
+- Die englische Ergebnisansicht mit „Next Round“ wird erkannt. Die Zeile „Wrong 0“ beendet die Automatik auch bei verzögertem Seitenaufbau nicht.
+- Ergebnisfenster auch nach dem Laden eines neuen Ergebnisdokuments und kurz vor einer automatischen Wiederholung.
+- Erkennt den Prozentwert auch vor der Beschriftung sowie Ergebnisseiten ohne Dashboard-Schaltfläche.
+
 ## 1.6.17
 - Wochenautomatik entfernt. Der Test wird wieder per START ausgelöst.
 - Grüner Fortschrittsbalken für jede PLU-Eingabe und Ergebnisfenster mit dem Gesamtstand.
