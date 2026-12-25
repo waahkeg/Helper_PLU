@@ -1,5 +1,9 @@
 # Änderungen
 
+## 1.6.17
+- Wochenautomatik entfernt. Der Test wird wieder per START ausgelöst.
+- Grüner Fortschrittsbalken für jede PLU-Eingabe und Ergebnisfenster mit dem Gesamtstand.
+
 ## 1.6.16
 - Wöchentliche Prüfung des sichtbaren PLU-Wissens mit automatischem Teststart unter 100 %.
 

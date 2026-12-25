@@ -46,6 +46,8 @@ async function testPacing(mode, interrupt = false, route = "active", group = "AL
   const {win,get} = boot(() => draws.shift());
   await waitReady(win);
   const el = id => get().shadow.getElementById(id);
+  const progress = [], bar = el("entry-progress");
+  Object.defineProperty(bar, "value", {set(value){progress.push(value);}});
   const visible = props => ({getAttribute:()=>null,hasAttribute:()=>false,...props});
   const product = visible({textContent:"Gurken"});
   const inputs = [], changes = [], answers = [], waits = [];
@@ -125,6 +127,10 @@ async function testPacing(mode, interrupt = false, route = "active", group = "AL
     return;
   }
   assert.deepEqual(answers,["310","200"],el("status").textContent);
+  assert.deepEqual(progress.filter(value=>value>0),[1,2,3,1,2,3]);
+  assert.equal(bar.max,3);
+  assert.equal(bar.hidden,true);
+  assert.match(el("result-message").textContent,/nicht eindeutig lesbar/);
   assert.deepEqual(inputs,["3","31","310","2","20","200"]);
   if (mode === "field") assert.deepEqual(changes,answers);
   assert.deepEqual(waits,[900,200,240,280,500, 1500,440,400,360,800]);
@@ -185,6 +191,16 @@ async function testRepeat({lang="de",scores=[97,99,100],wrong=false,missing=fals
   await el("auto").fire("click");
   for(let i=0;i<20&&el("auto").textContent!=="▶ START";i++)await new Promise(r=>setImmediate(r));
   const status=el("status").textContent;
+  const dialog=el("result-dialog");
+  if (cancel || wrong || stall) assert.equal(dialog.attributes.open,undefined);
+  else {
+    assert.equal(dialog.attributes.open,"");
+    const expected = missing ? "Der Gesamtstand war auf der Ergebnisseite nicht eindeutig lesbar."
+      : "Du hast insgesamt " + ((duplicate || disabled) ? scores[0] : scores.at(-1)).toLocaleString("de-DE") + " % PLU-Wissen erreicht.";
+    assert.equal(el("result-message").textContent,expected);
+    await el("result-close").fire("click");
+    assert.equal(dialog.attributes.open,undefined);
+  }
   assert.equal(el("auto").textContent,"▶ START",status);
   if(wrong){assert.match(status,/Fehleranzeige erkannt/);assert.equal(attempts,1);assert.equal(retries,0);}
   else if(cancel){assert.match(status,/Manuell angehalten/);assert.equal(retries,0);}
@@ -301,64 +317,28 @@ async function testLaunchGuards() {
   assert.equal(clicks,3);
 }
 
-async function testWeeklyCheck() {
-  const week = 7 * 24 * 60 * 60 * 1000;
+function testManualStartOnly() {
+  const localStorage = {getItem: key => key.endsWith(".nextWeeklyCheck") ? "1" : null, setItem(){}};
+  let tick, clicks = 0;
+  const win = {localStorage, location:{pathname:"/"}, setTimeout(){}, clearInterval(){},
+    setInterval(fn){tick=fn;}, getComputedStyle:()=>({})};
+  const nodes = ["PLU Test","PLU-Wissen 80 %"].map(textContent => ({
+    textContent, getAttribute:()=>null, hasAttribute:()=>false, closest:()=>null, click(){clicks++;}
+  }));
+  const doc = {defaultView:win, createElement:()=>new FakeEl(), documentElement:{append(){}},
+    querySelectorAll: selector => selector.startsWith("button,a[href]") ? nodes : []};
+  const helper = require("./easyPLU.user.js").mount(doc,release);
   const clock = Date.now;
-  let now = clock(), clicks = 0, labels = [];
-  const deadlines = new Map();
-  const localStorage = {getItem: key => deadlines.get(key) ?? null,
-    setItem: (key, value) => deadlines.set(key, value)};
-  const node = textContent => ({textContent, getAttribute:()=>null, hasAttribute:()=>false, closest:()=>null,
-    click() { assert.equal(textContent,"PLU Test"); clicks++; }});
-  function openDashboard() {
-    let host, tick;
-    const win = {localStorage, location:{pathname:"/"}, setTimeout(){}, clearInterval(){},
-      setInterval(fn){tick=fn;}, getComputedStyle:()=>({})};
-    const doc = {defaultView:win, createElement:()=>new FakeEl(), documentElement:{append(el){host=el;}},
-      querySelectorAll: selector => selector.startsWith("button,a[href]") ? labels.map(node) : []};
-    const helper = require("./easyPLU.user.js").mount(doc,release);
-    return {doc, tick, helper, button:host.shadow.getElementById("auto")};
-  }
-  Date.now = () => now;
   try {
-    let page = openDashboard();
-    const probe = () => { page.tick(); now += 3100; page.tick(); };
-    const key = "local.easyplu.helper.v1.nextWeeklyCheck";
-    for (const readings of [["75 %"], ["PLU-Wissen 91 %","PLU-Wissen 100 %"]]) {
-      labels = ["PLU Test", ...readings];
-      now += 3100; probe();
-      assert.equal(deadlines.has(key),false);
-    }
-    labels = ["PLU Test","PLU-Wissen 100 %"];
-    now += 3100; probe();
+    let now = clock();
+    Date.now = () => now;
+    for (let day=0; day<10; day++) { now += 86400000; tick(); }
     assert.equal(clicks,0);
-    const due = Number(deadlines.get(key));
-    assert.equal(due,now+week);
-    page.helper.destroy();
-    labels = ["PLU Test","PLU knowledge 99.5 %"];
-    page = openDashboard();
-    now = due-1; page.tick();
-    assert.equal(clicks,0);
-    page.doc.hidden = true;
-    now = due+1000; probe();
-    assert.equal(clicks,0);
-    page.doc.hidden = false;
-    const other = openDashboard();
-    other.tick(); probe(); other.tick();
-    assert.equal(clicks,1);
-    assert.equal(Number(deadlines.get(key)),now+week);
-    await page.button.fire("click"); // STOPP
-    page.helper.destroy(); other.helper.destroy();
-    page = openDashboard();
-    probe();
-    assert.equal(clicks,1);
-    page.helper.destroy();
-  } finally { Date.now = clock; }
+  } finally { Date.now = clock; helper.destroy(); }
 }
 
 (async()=>{
-  await testWeeklyCheck();
-  console.log("PASS: weekly checks, threshold, overdue tab, ambiguous score, reload and second tab");
+  testManualStartOnly();
   await testRepeat();
   await testRepeat({lang:"en"});
   await testRepeat({scores:[100]});
@@ -366,7 +346,7 @@ async function testWeeklyCheck() {
   await testRepeat({fromResult:true,scores:[97,100]});
   await testRepeat({wrong:true});
   await testRepeat({missing:true});
-  await testRepeat({duplicate:true});
+  await testRepeat({duplicate:true,scores:[97.5]});
   await testRepeat({disabled:true});
   await testRepeat({stall:true});
   await testRepeat({cancel:true});
