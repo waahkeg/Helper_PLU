@@ -301,7 +301,64 @@ async function testLaunchGuards() {
   assert.equal(clicks,3);
 }
 
+async function testWeeklyCheck() {
+  const week = 7 * 24 * 60 * 60 * 1000;
+  const clock = Date.now;
+  let now = clock(), clicks = 0, labels = [];
+  const deadlines = new Map();
+  const localStorage = {getItem: key => deadlines.get(key) ?? null,
+    setItem: (key, value) => deadlines.set(key, value)};
+  const node = textContent => ({textContent, getAttribute:()=>null, hasAttribute:()=>false, closest:()=>null,
+    click() { assert.equal(textContent,"PLU Test"); clicks++; }});
+  function openDashboard() {
+    let host, tick;
+    const win = {localStorage, location:{pathname:"/"}, setTimeout(){}, clearInterval(){},
+      setInterval(fn){tick=fn;}, getComputedStyle:()=>({})};
+    const doc = {defaultView:win, createElement:()=>new FakeEl(), documentElement:{append(el){host=el;}},
+      querySelectorAll: selector => selector.startsWith("button,a[href]") ? labels.map(node) : []};
+    const helper = require("./easyPLU.user.js").mount(doc,release);
+    return {doc, tick, helper, button:host.shadow.getElementById("auto")};
+  }
+  Date.now = () => now;
+  try {
+    let page = openDashboard();
+    const probe = () => { page.tick(); now += 3100; page.tick(); };
+    const key = "local.easyplu.helper.v1.nextWeeklyCheck";
+    for (const readings of [["75 %"], ["PLU-Wissen 91 %","PLU-Wissen 100 %"]]) {
+      labels = ["PLU Test", ...readings];
+      now += 3100; probe();
+      assert.equal(deadlines.has(key),false);
+    }
+    labels = ["PLU Test","PLU-Wissen 100 %"];
+    now += 3100; probe();
+    assert.equal(clicks,0);
+    const due = Number(deadlines.get(key));
+    assert.equal(due,now+week);
+    page.helper.destroy();
+    labels = ["PLU Test","PLU knowledge 99.5 %"];
+    page = openDashboard();
+    now = due-1; page.tick();
+    assert.equal(clicks,0);
+    page.doc.hidden = true;
+    now = due+1000; probe();
+    assert.equal(clicks,0);
+    page.doc.hidden = false;
+    const other = openDashboard();
+    other.tick(); probe(); other.tick();
+    assert.equal(clicks,1);
+    assert.equal(Number(deadlines.get(key)),now+week);
+    await page.button.fire("click"); // STOPP
+    page.helper.destroy(); other.helper.destroy();
+    page = openDashboard();
+    probe();
+    assert.equal(clicks,1);
+    page.helper.destroy();
+  } finally { Date.now = clock; }
+}
+
 (async()=>{
+  await testWeeklyCheck();
+  console.log("PASS: weekly checks, threshold, overdue tab, ambiguous score, reload and second tab");
   await testRepeat();
   await testRepeat({lang:"en"});
   await testRepeat({scores:[100]});

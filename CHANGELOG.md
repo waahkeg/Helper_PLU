@@ -1,5 +1,8 @@
 # Änderungen
 
+## 1.6.16
+- Wöchentliche Prüfung des sichtbaren PLU-Wissens mit automatischem Teststart unter 100 %.
+
 ## 1.6.14
 - Automatische Wiederholung unter 100 % PLU-Wissen, Abschluss bei 100 %.
 - Die Ergebnisseite wird erkannt, bevor ihre Statistik als Fehlermeldung fehlinterpretiert wird.

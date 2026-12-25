@@ -15,6 +15,9 @@ Bei mehrdeutiger Auswahl oder nach 15 Sekunden ohne startbereite Testansicht hä
 ## Wiederholung
 Auf der Ergebnisseite wird das angezeigte **PLU-Wissen** (PLU knowledge) geprüft. Bei weniger als 100 % wählt der Helper „Noch eine Runde“ bzw. „One more round“ und wartet auf die nächste Testansicht. Bei 100 % endet der Lauf. Ist die Prozentanzeige oder die Wiederholung nicht eindeutig erkennbar, hält der Helper an. STOPP bleibt verfügbar. Die Statistikzeile „Falsch“ bzw. „Wrong“ wird auf der Ergebnisseite nicht als Eingabefehler gewertet.
 
+## Wöchentliche Prüfung
+Beim ersten Öffnen und danach alle sieben Tage prüft der Helper das sichtbare PLU-Wissen auf der Start- oder Ergebnisseite. Liegt es unter 100 %, startet der Test automatisch. Bei 100 % beginnt die nächste Sieben-Tage-Frist ohne Test. Ist der Stand unklar oder die Seite geschlossen, bleibt die Prüfung fällig, bis easyPLU wieder sichtbar ist und einen eindeutigen Stand anzeigt. Ein manueller Start setzt die Frist ebenfalls neu. Der Termin wird in diesem Browser für die easyPLU-Website gespeichert.
+
 ## Eingabetempo
 Bei jeder PLU wählt das Skript ein Grundtempo von 240 bis 400 ms pro Taste. Die einzelnen Abstände weichen davon um höchstens 40 ms ab. Das gilt für die Bildschirmtastatur und das editierbare Feld. Im automatischen Test wartet das Skript vor der Eingabe 0,9 bis 1,5 Sekunden und nach der letzten Tastenpause weitere 0,5 bis 0,8 Sekunden bis zur Bestätigung. Wartezeiten für die Anzeige und den Artikelwechsel kommen bei Bedarf hinzu.
 
